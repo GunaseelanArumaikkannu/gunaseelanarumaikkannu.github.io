@@ -1,5 +1,5 @@
 // Offline support for the standalone website. Change VERSION whenever a file below changes.
-const VERSION = 'rg-9';
+const VERSION = 'rg-10';
 const FILES = ['./', 'index.html', 'privacy.html', 'chess.js', 'chess-bank.js', 'gen.js', 'manifest.webmanifest', 'fonts/fonts.css',
   'fonts/red-hat-display-latin.woff2', 'fonts/red-hat-display-latin-ext.woff2', 'fonts/red-hat-text-latin.woff2', 'fonts/red-hat-text-latin-ext.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
