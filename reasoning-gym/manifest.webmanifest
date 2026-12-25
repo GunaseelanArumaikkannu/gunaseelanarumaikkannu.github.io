@@ -1,0 +1,18 @@
+{
+  "name": "Reasoning gym",
+  "short_name": "Reasoning gym",
+  "description": "Practise aptitude, problem solving and pattern recognition with endless generated questions, timed tests and a daily mix.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1f4b",
+  "theme_color": "#0b1f4b",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

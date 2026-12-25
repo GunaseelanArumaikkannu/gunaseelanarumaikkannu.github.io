@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Reasoning gym</title>
+<meta name="claude:search" content="A practice app for aptitude, problem solving, pattern recognition, reading trading charts and chess, with endless multiple-choice questions at three adaptive levels. Topics range from data interpretation, probability and seating puzzles to shape grids, paper folding, cubes, chart patterns, candlesticks and chess checkmates and tactics, with hints and worked answers. Includes a full chess game against the computer at three strengths. Includes a daily mix, a 90-second sprint, timed tests with a stage ladder, and a leaderboard. Deep blue workspace with white question cards, line and candlestick charts, and a progress panel with XP and streaks.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:#0b1f4b;--band:#0b1f4b;--panel:#fff;--ink:#0d1530;--mute:#566079;--line:#e1e4ee;--soft:#f2f4f9;--acc:#e0115f;--ok:#0a8763;--no:#d10f57;--c2:#2f5bea;--c3:#0a8763;--c4:#e08f00;--c5:#7d879f;
+--on:#fff;--onm:rgba(255,255,255,.72);--r:18px;--sq1:#e9edf9;--sq2:#8ea4dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070f26;--band:#070f26;--panel:#101c3d;--ink:#eef1fa;--mute:#a9b2cf;--line:#26345e;--soft:#17254d;--acc:#ff3d82;--ok:#36cf9f;--no:#ff6a9c;--c2:#7d9bff;--c3:#36cf9f;--c4:#ffc24a;--c5:#a9b2cf}}
+:root[data-theme=dark]{--bg:#070f26;--band:#070f26;--panel:#101c3d;--ink:#eef1fa;--mute:#a9b2cf;--line:#26345e;--soft:#17254d;--acc:#ff3d82;--ok:#36cf9f;--no:#ff6a9c;--c2:#7d9bff;--c3:#36cf9f;--c4:#ffc24a;--c5:#a9b2cf}
+@supports(color:light-dark(#000,#fff)){:root,:root[data-theme]{--bg:light-dark(#0b1f4b,#070f26);--band:light-dark(#0b1f4b,#070f26);--panel:light-dark(#fff,#101c3d);--ink:light-dark(#0d1530,#eef1fa);--mute:light-dark(#566079,#a9b2cf);--line:light-dark(#e1e4ee,#26345e);--soft:light-dark(#f2f4f9,#17254d);--acc:light-dark(#e0115f,#ff3d82);--ok:light-dark(#0a8763,#36cf9f);--no:light-dark(#d10f57,#ff6a9c);--c2:light-dark(#2f5bea,#7d9bff);--c3:light-dark(#0a8763,#36cf9f);--c4:light-dark(#e08f00,#ffc24a);--c5:light-dark(#7d879f,#a9b2cf)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+/* Edge-to-edge on Android: keep page content from showing through the status bar. */
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--band);z-index:60;pointer-events:none}
+body:has(dialog[open]){overflow:hidden}
+.solo .modes{grid-template-columns:repeat(4,auto)}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw,env(safe-area-inset-left,0px))}
+header{background:var(--band);color:var(--on);padding-block:clamp(22px,3.5vw,44px) 18px}
+.top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,5vw,50px);font-weight:800;letter-spacing:-.01em}
+.top p{margin:10px 0 0;color:var(--onm);max-width:58ch}
+.modes{display:grid;grid-template-columns:repeat(5,auto);gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.1)}
+.modes button{border:0;background:none;color:var(--on);padding:10px 18px;min-height:44px;border-radius:999px;font-weight:700}
+.modes button[aria-pressed=true]{background:#fff;color:#0b1f4b}
+.modes .ic,.modes .mb,#m-me,.lvp,#pickw{display:none}
+main{color:var(--on);padding-bottom:48px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,1fr) 350px;align-items:start}}
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tr:last-child:nth-child(odd){grid-column:1/-1}
+.tr{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid rgba(255,255,255,.22);background:none;color:var(--on);border-radius:14px;padding:12px 14px;min-height:64px}
+.tr svg{flex:none;width:30px;height:30px}
+.tr b{display:block;font-family:"Red Hat Display";font-size:17px;line-height:1.15}
+.tr small{display:block;color:var(--onm);font-size:13px;line-height:1.3;margin-top:2px}
+.tr[aria-pressed=true]{background:#fff;color:#0b1f4b;border-color:#fff}
+.tr[aria-pressed=true] small{color:#566079}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chip{border:0;background:rgba(255,255,255,.1);color:var(--on);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:700}
+.chip .d{opacity:.7;font-size:13px;margin-left:6px}
+.card,.pan{background:var(--panel);color:var(--ink);border-radius:var(--r)}
+.card{padding:clamp(18px,3vw,32px);min-height:460px;display:flex;flex-direction:column;gap:18px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 12px)}
+.qh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-size:14px}
+.qh .tag{font-weight:700;color:var(--ink)}
+.dots{display:inline-flex;gap:4px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.qh .clk{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.prog{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .2s linear}
+.qt{font-size:clamp(21px,2.6vw,27px);font-weight:700;max-width:34ch}
+.lines{margin:0;padding:14px 18px;background:var(--soft);border-radius:14px;list-style:none;display:grid;gap:6px;font-size:17px}
+.seq{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seq span{min-width:56px;padding:12px 14px;border-radius:12px;background:var(--soft);font:700 clamp(19px,2.4vw,24px) "Red Hat Display";text-align:center;font-variant-numeric:tabular-nums}
+.seq span.q{background:none;border:2.5px dashed var(--acc);color:var(--acc)}
+.seq span.sep{min-width:0;padding:0 2px;background:none;color:var(--mute)}
+.fig{color:var(--ink)}
+.cap{margin:0;color:var(--mute);font-size:14px}
+.fig svg{display:block;width:100%;height:auto;margin:0 auto}
+.fig.m svg{max-width:330px}
+.fig.r svg{max-width:600px}
+.fig.g svg{max-width:230px}
+.fig.n svg{max-width:var(--fw,300px)}
+.fig.b svg{max-width:400px}
+.fig .cx{font:700 14px "Red Hat Text",system-ui,sans-serif;fill:var(--mute)}
+.ptc{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center}
+.ptc span{display:inline-flex;align-items:center;gap:2px}
+.ptc svg{width:22px;height:22px}
+.rev .fig{max-width:300px;margin:12px 0 4px}
+.dx{margin:0;display:grid;gap:12px;padding:16px 18px;border:1.5px solid var(--line);border-radius:14px}
+.dx figcaption{font-weight:700;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.key{display:inline-flex;gap:14px;font-weight:500;font-size:14px;color:var(--mute)}
+.key span{display:inline-flex;gap:6px;align-items:center}
+.key i{width:12px;height:12px;border-radius:3px;background:var(--acc)}
+.key i.s1,.hr em.s1 u{background:var(--c2)}
+.hb{display:grid;gap:9px}
+.hr{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px;align-items:center}
+.hr>span{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.hr>div{display:grid;gap:3px}
+.hr em{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-style:normal}
+.hr em u{display:block;height:20px;border-radius:0 6px 6px 0;background:var(--acc);text-decoration:none}
+.hr.g em u{height:14px}
+.hr em b{font-size:14px;font-variant-numeric:tabular-nums}
+.dt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.dt th,.dt td{padding:8px 10px;text-align:right;border-bottom:1.5px solid var(--line)}
+.dt th:first-child{text-align:left}
+.dt thead th{color:var(--mute);font-weight:500;font-size:14px}
+.pw{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.pw svg{width:150px;height:150px;transform:rotate(0deg)}
+.pw ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;flex:1 1 180px}
+.pw li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center}
+.pw li i{width:14px;height:14px;border-radius:4px}
+.pw li b{font-variant-numeric:tabular-nums}
+.ng{display:grid;grid-template-columns:repeat(3,minmax(0,76px));gap:8px}
+.ng span{display:grid;place-items:center;height:62px;border-radius:12px;background:var(--soft);font:700 24px "Red Hat Display";font-variant-numeric:tabular-nums}
+.ng span.q{background:none;border:2.5px dashed var(--acc);color:var(--acc)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.vis{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}.opts.vis,.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;font-size:17px;transition:border-color .15s,transform .1s}
+button{-webkit-user-select:none;user-select:none}
+.opt:active:not(:disabled),.btn:active:not(:disabled),.chip:active,.pick:active{transform:scale(.97)}
+@media(hover:hover){.opt:hover:not(:disabled){border-color:var(--ink)}}
+.opt b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);font-size:14px}
+.opt sup,.qt sup{font-size:.6em}
+.vis .opt{flex-direction:column;padding:10px;gap:6px}
+.vis .opt svg{width:100%;max-width:110px;height:auto;color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+.opt.ok b{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 9%,var(--panel))}
+.opt.no b{background:var(--no);color:#fff}
+.opt.dim{opacity:.5}
+.opt:disabled{cursor:default}
+.fb,.hint{border-radius:14px;padding:14px 18px}
+.fb{background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+.fb.no{background:color-mix(in srgb,var(--no) 8%,var(--panel))}
+.fb strong{font:800 19px "Red Hat Display";color:var(--ok)}
+.fb.no strong{color:var(--no)}
+.fb p{margin:6px 0 0;max-width:70ch}
+.fb .up{font-weight:700;color:var(--acc)}
+.hint{background:var(--soft)}
+.hint b{color:var(--acc)}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:auto}
+.btn{border:0;border-radius:999px;padding:11px 22px;min-height:46px;font-weight:700;background:var(--acc);color:#fff}
+.btn.g{background:none;border:2px solid var(--line);color:var(--ink)}
+@media(hover:hover){.btn.g:hover{border-color:var(--ink)}}
+.btn .cv{display:none}
+.btn:disabled{opacity:.45;cursor:default}
+.keys{margin-left:auto;font-size:13px;color:var(--mute)}
+@media(max-width:640px){.keys{display:none}}
+.intro{display:grid;gap:16px;align-content:start}
+.intro h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+.intro p{margin:0;max-width:60ch;color:var(--mute);font-size:17px}
+.mix{display:flex;gap:6px;flex-wrap:wrap}
+.mix span{padding:6px 12px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:500}
+.score{display:flex;align-items:baseline;gap:10px}
+.score b{font:800 clamp(64px,10vw,96px)/1 "Red Hat Display";color:var(--acc)}
+.score span{font:700 28px "Red Hat Display";color:var(--mute)}
+.rev{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rev li{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.rev summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;min-height:28px}
+.rev .mk{flex:none;font-weight:700;font-size:14px;color:var(--ok)}
+.rev li.no .mk{color:var(--no)}
+.rev p{margin:8px 0 0;color:var(--mute)}
+.side{display:grid;gap:16px}
+.pan{padding:20px}
+.pan h3{font-size:19px;margin-bottom:12px}
+.lvl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lvl b{font:800 34px/1 "Red Hat Display"}
+.lvl span{color:var(--mute);font-size:14px}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0}
+.kp div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.kp dt{font-size:13px;color:var(--mute)}
+.kp dd{margin:0;font:800 24px/1.2 "Red Hat Display"}
+.sk{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:15px;text-align:left;background:none;border:0;padding:4px 0;width:100%}
+.row .bar{grid-column:1/-1;margin:0;height:8px}
+.row .n{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.row b{font-weight:700}
+@media(hover:hover){.row.t:hover b{text-decoration:underline}}
+.sub{margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line)}
+.sub h4{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:500}
+.empty{color:var(--mute);font-size:15px;margin:0 0 12px}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;height:110px}
+.days div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.days i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--soft);min-height:4px;position:relative;overflow:hidden}
+.days i u{position:absolute;inset:auto 0 0 0;background:var(--acc)}
+.days span{font-size:12px;color:var(--mute)}
+.days .now span{color:var(--ink);font-weight:700}
+.leg{font-size:13px;color:var(--mute);margin:10px 0 0}
+.leg em{font-style:normal;color:var(--acc);font-weight:700}
+.mist{display:grid;gap:8px}
+.mist details{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.mist summary{cursor:pointer;font-weight:700;font-size:15px}
+.mist .qs{display:block;font-weight:400;color:var(--mute);font-size:14px;margin-left:1.1em}
+.mist p{margin:8px 0 0;font-size:15px}
+.mist .e{color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:var(--onm);font-size:14px}
+.foot button{background:none;border:1.5px solid rgba(255,255,255,.3);color:var(--on);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.foot a{color:var(--on);text-underline-offset:3px;padding-block:8px}
+.foot .cf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:var(--soft);align-self:start}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(11,31,75,.18)}
+@media(max-width:520px){.seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:18px;align-self:stretch}.seg button{grid-column:span 2;padding-inline:6px}.seg button:nth-child(n+4){grid-column:span 3}}
+.join{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:16px 18px}
+.join div{flex:1 1 280px}
+.join b{font:700 18px "Red Hat Display"}
+.join p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.note{margin:0;padding:12px 16px;border-radius:12px;background:var(--soft);font-size:15px}
+.lbl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lbl li{display:grid;grid-template-columns:34px 42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px}
+.lbl li.me{background:color-mix(in srgb,var(--acc) 9%,var(--panel));outline:2px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.lbl .rk{font:800 22px "Red Hat Display";text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}
+.lbl .top .rk{color:var(--acc)}
+.lbl .av{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#0b1f4b;color:#fff;font:700 15px "Red Hat Display"}
+.lbl .top .av{background:var(--acc)}
+.lbl .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbl .who small{display:block;color:var(--mute);font-size:13px}
+.lbl .bar{height:6px;margin-top:6px}
+.lbl .val{font:800 20px "Red Hat Display";text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbl .val small{font:500 13px "Red Hat Text";color:var(--mute)}
+.lnk{border:0;background:none;padding:4px 2px;color:var(--acc);font-weight:700;text-decoration:underline;font-size:inherit;min-height:32px}
+.leave{margin:0;color:var(--mute);font-size:15px}
+.rankline{margin:0;font-weight:700}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ladder li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px}
+.ladder li.nxt{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--panel))}
+.ladder li.lock{opacity:.6}
+.ladder .sn{font:800 26px "Red Hat Display";text-align:center;color:var(--mute)}
+.ladder .nxt .sn{color:var(--acc)}
+.ladder .si b{display:block}
+.ladder .si small{display:block;color:var(--mute);font-size:14px}
+.ladder .bar{height:6px;margin-top:8px}
+.ladder .lk{font-size:13px;color:var(--mute);text-align:right;max-width:9em}
+@media(max-width:520px){.ladder li{grid-template-columns:30px minmax(0,1fr)}.ladder li>button,.ladder .lk{grid-column:2;justify-self:start;text-align:left;max-width:none}}
+.cust{display:grid;gap:14px;padding:18px;border-radius:14px;background:var(--soft)}
+.cust h3,.tsec h3{font-size:20px}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.cg label{display:grid;gap:4px;font-size:14px;font-weight:700}
+select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ck{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.pq{margin:0;color:var(--mute)}
+.tsec{display:grid;gap:10px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:9px 0;border-bottom:1.5px solid var(--line);font-size:15px}
+.hist span{color:var(--mute)}
+.pal{display:flex;flex-wrap:wrap;gap:6px}
+.pal button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.pal button.an{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.pal button.cur{outline:3px solid var(--acc);outline-offset:1px}
+.opt.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
+.opt.sel b{background:var(--acc);color:#fff}
+.tl.low{color:var(--no)}
+.qn{margin:0;color:var(--mute);font-size:14px;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.qn .lnk{font-size:14px;min-height:28px;padding-block:0}
+.rev li.skp .mk{color:var(--mute)}
+.rev small{color:var(--mute);font-weight:400}
+.conf>span{font-weight:700}
+/* ---------- chess game ---------- */
+.gst{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;font:700 19px/1.3 "Red Hat Display",system-ui,sans-serif}
+.gst .lnk{font:700 14px "Red Hat Text",system-ui,sans-serif}
+.gb{display:grid;gap:6px;width:min(100%,var(--fit,500px))}
+.gp{display:flex;align-items:center;gap:8px;min-height:26px;font-size:14px;font-weight:700}
+.gp i{width:12px;height:12px;border-radius:50%;border:2px solid #0b1f4b;outline:1.5px solid var(--mute);flex:none;background:#fff}
+.gp i.k{background:#16224d}
+.gp .cap2{display:flex;align-items:center;margin-left:auto;color:var(--mute);font-weight:500}
+.gp .cap2 svg{width:20px;height:20px;margin-left:-7px}
+.gp .cap2 b{margin-left:6px}
+.bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-radius:8px;overflow:hidden;touch-action:manipulation}
+.sq{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--sq1);display:grid;place-items:center}
+.sq.d{background:var(--sq2)}
+.sq svg{width:92%;height:92%;display:block;pointer-events:none}
+.sq.lm{background:color-mix(in srgb,#ffc24a 62%,var(--sq1))}
+.sq.d.lm{background:color-mix(in srgb,#ffc24a 62%,var(--sq2))}
+.sq.ck{background:color-mix(in srgb,#ff3d6e 72%,var(--sq1))}
+.sq.sl{box-shadow:inset 0 0 0 4px #e0115f}
+.sq.tg::after{content:"";position:absolute;width:32%;height:32%;border-radius:50%;background:#e0115f;opacity:.82}
+.sq.tg.x::after{width:auto;height:auto;inset:5%;background:none;border:4px solid #e0115f}
+.sq:focus-visible{outline-offset:-4px;z-index:1}
+.sq em{position:absolute;font:700 10px/1 "Red Hat Text",system-ui,sans-serif;color:#33447e;pointer-events:none}
+.sq em.r{top:3px;left:3px}.sq em.f{bottom:3px;right:3px}
+.gml{margin:0;color:var(--mute);font-size:15px;max-height:5.2em;overflow-y:auto;font-variant-numeric:tabular-nums}
+.gml b{color:var(--ink);font-weight:500}
+.prm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}
+.prm button.pc2{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--sq2);padding:4px}
+.gset{display:grid;gap:8px}
+.gset h3{font-size:17px}
+/* ---------- phones and narrow panels: app layout with a bottom tab bar ---------- */
+@media(max-width:720px){
+  :root{--navh:64px}
+  body{padding-bottom:0}
+  header{padding-block:12px 10px}
+  .top{flex-wrap:nowrap;align-items:center;gap:12px}
+  .brand{flex:1}
+  h1{font-size:22px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top p{display:none}
+  .lvp{display:flex;align-items:center;gap:8px;flex:none;border:0;background:rgba(255,255,255,.12);color:var(--on);border-radius:999px;padding:6px 12px;min-height:40px;font-weight:700;font-size:14px;white-space:nowrap}
+  .lvp i{display:block;width:36px;height:6px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
+  .lvp u{display:block;height:100%;background:var(--acc)}
+  .modes,.solo .modes{position:fixed;inset:auto 0 0 0;z-index:40;display:flex;gap:2px;width:auto;border-radius:0;
+    padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+    background:color-mix(in srgb,var(--band),#fff 7%);border-top:1px solid rgba(255,255,255,.14)}
+  .modes button,#m-me{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:2px;border-radius:14px;
+    font-size:11px;font-weight:700;line-height:1.2;color:rgba(255,255,255,.74);background:none}
+  .modes .ml{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .modes .ic{display:grid;place-items:center;width:48px;height:28px;border-radius:999px}
+  .modes .ic svg{width:22px;height:22px}
+  .modes button[aria-pressed=true]{background:none;color:#fff}
+  .modes button[aria-pressed=true] .ic{background:var(--acc)}
+  .modes .dk{display:none}.modes .mb{display:inline}
+  main{padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 20px)}
+  .grid{gap:12px}
+  #tracks,#chips{display:none}
+  #pickw{display:block;margin-bottom:12px}
+  .side{display:none}
+  .me-open #prac{display:none}
+  .me-open .side{display:grid;gap:12px}
+  .pan{padding:16px}
+  .card{padding:16px;min-height:0;gap:14px;border-radius:16px}
+  .card>.act.pin{position:sticky;bottom:calc(var(--navh) + env(safe-area-inset-bottom));z-index:5;margin:0 -16px -16px;padding:10px 16px 12px;background:var(--panel);border-top:1.5px solid var(--line);border-radius:0 0 16px 16px}
+  .card>.act .btn{flex:1 1 auto}
+  .card>.act .tw{display:none}
+  #t-prev{flex:0 0 52px;display:grid;place-items:center;padding:0}
+  #t-prev .cv{display:block;width:22px;height:22px}
+  .card>.act.k,#to-practice{display:none}
+  .conf>span{flex:1 1 100%}
+  .qh{font-size:13px;gap:6px 12px}
+  .card.tv .qh{flex-wrap:nowrap;white-space:nowrap}
+  .card.tv .qh .tag{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .qh .tn{display:none}
+  .card.tv{gap:10px}
+  .qh .lnk{font-size:inherit;min-height:28px;padding-block:0}
+  body.testing header{padding:0}
+  body.testing .brand,body.testing .lvp{display:none}
+  body.testing main{padding-top:12px}
+  /* a chess board that would come out too small gets the title row's space, and tighter text */
+  body.tbd header{padding:0}
+  body.tbd .brand,body.tbd .lvp{display:none}
+  body.tbd main{padding-top:10px}
+  body.tbd .pick{min-height:44px;padding-block:3px}
+  body.tbd .pick .pt span{display:none}
+  body.tbd .card{gap:7px;padding:10px 12px}
+  body.tbd .card>.act.pin{margin:0 -12px -10px;padding-inline:12px}
+  body.tbd .ptc svg{width:18px;height:18px}
+  body.tbd .ptc{gap:2px 9px}
+  .qt{font-size:20px;line-height:1.3}
+  .lines{font-size:16px;padding:12px 14px}
+  .fig.m svg{max-width:var(--fit,min(230px,60vw))}
+  .fig.g svg{max-width:var(--fit,min(250px,68vw))}
+  .opt{min-height:52px;font-size:16px;padding:10px 12px}
+  .fig.b svg{max-width:var(--fit,100%)}
+  .fig.n svg{max-width:var(--fit,min(var(--fw,300px),100%))}
+  .rev .fig svg{max-width:260px}
+  .opts.two{gap:8px}
+  .two .opt{gap:8px;padding:7px 8px;font-size:15px;line-height:1.25}
+  .two .opt b{width:24px;height:24px;font-size:13px}
+  body.tbd .qt{font-size:17px;line-height:1.22}
+  body.tbd .opts.two{gap:6px}
+  body.tbd .two .opt{padding:4px 7px;gap:6px;font-size:14px;min-height:44px;line-height:1.15}
+  body.tbd .two .opt b{width:20px;height:20px;font-size:11px}
+  .card.gv{padding:12px 10px;gap:8px}
+  .card.gv>.act.pin{margin:0 -10px -12px;padding-inline:10px}
+  .card.gv .gb{margin-inline:auto}
+  .gst{font-size:17px}
+  .gml{display:none}
+  .opts.vis{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .vis .opt{padding:3px 4px 5px;gap:1px;min-height:0;border-radius:12px}
+  .vis .opt b{align-self:flex-start;width:18px;height:18px;font-size:11px}
+  .vis .opt svg{max-width:72px}
+  #card.o2 .opts.vis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #card.o2 .vis .opt svg{max-width:var(--ofit,120px)}
+  .pick{min-height:56px;padding-block:8px}
+  .pick b,.pick .pt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fb,.hint{scroll-margin-bottom:calc(var(--navh) + 96px + env(safe-area-inset-bottom))}
+  .pal{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px 6px;scrollbar-width:none}
+  .pal::-webkit-scrollbar{display:none}
+  .pal button{flex:none}
+  .intro h2{font-size:26px}
+  .intro p{font-size:16px}
+  .score b{font-size:64px}
+}
+@media(max-width:720px) and (max-height:700px){.card.tv .prog{display:none}.pal button{width:36px;height:36px}.qt{font-size:18px}.card,.card.tv{gap:8px}body.tbd .qt{font-size:16px}body.tbd .card{gap:6px}.lines{font-size:15px;padding:8px 12px}.fig.n svg{max-width:var(--fit,min(var(--fw,300px),62vw))}}
+@media(max-width:720px) and (orientation:landscape) and (max-height:500px){.modes button,#m-me{min-height:46px;flex-direction:row;gap:6px}.modes .ic{width:34px}:root{--navh:54px}}
+.pick{display:flex;width:100%;align-items:center;gap:12px;text-align:left;border:1.5px solid rgba(255,255,255,.24);background:rgba(255,255,255,.07);color:var(--on);border-radius:16px;padding:10px 12px 10px 14px;min-height:62px}
+.pick>svg{width:28px;height:28px;flex:none}
+.pick .pt{flex:1;display:grid;line-height:1.25}
+.pick b{font:700 17px/1.2 "Red Hat Display",system-ui,sans-serif}
+.pick .pt span{font-size:14px;color:var(--onm)}
+.pick .pc{flex:none;font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;background:#fff;color:#0b1f4b}
+.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:calc(100% - env(safe-area-inset-top,0px) - 24px);background:var(--panel);color:var(--ink);border-radius:22px 22px 0 0;flex-direction:column;overflow:hidden}
+.sheet[open]{display:flex}
+.sheet::backdrop{background:rgba(4,10,30,.62)}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 12px 12px 18px;border-bottom:1.5px solid var(--line)}
+.sh-h h2{font-size:20px}
+.x{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--soft);color:var(--ink)}
+.x svg{width:20px;height:20px}
+.sh-b{overflow-y:auto;overscroll-behavior:contain;padding:6px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:6px}
+.sheet section{padding:12px 0 14px;border-bottom:1.5px solid var(--line)}
+.sheet section:last-child{border-bottom:0}
+.sheet h3{display:flex;gap:12px;align-items:center;font-size:18px;margin:0 0 12px}
+.sheet h3 svg{width:28px;height:28px;flex:none}
+.sheet h3 small{display:block;font:500 13px/1.3 "Red Hat Text",system-ui,sans-serif;color:var(--mute);margin-top:2px}
+.sheet .chips{display:flex;margin:0}
+.sheet .chip{background:var(--soft);color:var(--ink);font-size:15px}
+.sheet .chip[aria-pressed=true]{background:var(--acc);color:#fff}
+.solo #to-board{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <h1>Reasoning gym</h1>
+      <p>Train aptitude, problem solving and pattern recognition, learn to read trading charts, and solve chess puzzles or play the computer. Each topic gets harder as you improve.</p>
+    </div>
+    <button class="lvp" id="lvp" data-mode="me"></button>
+    <nav class="modes" aria-label="Sections">
+      <button id="m-practice" data-mode="practice" aria-pressed="true"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="ml">Practice</span></button>
+      <button id="m-daily" data-mode="daily" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="ml">Daily<span class="dk"> mix</span></span></button>
+      <button id="m-sprint" data-mode="sprint" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5 5 13.5h6.5l-1 8 8.5-11h-6.5z"/></svg></span><span class="ml">Sprint</span></button>
+      <button id="m-test" data-mode="test" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9 3h6v3H9zM8.8 13.2l2.3 2.3 4.2-4.6"/></svg></span><span class="ml">Test</span></button>
+      <button id="m-board" data-mode="board" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5.5a4 4 0 0 1-8 0zM8 6.5H4.5V8A3.5 3.5 0 0 0 8 11.5M16 6.5h3.5V8a3.5 3.5 0 0 1-3.5 3.5M12 13.5v3.5M8.5 20.5h7l-.8-3.5H9.3z"/></svg></span><span class="ml"><span class="dk">Leaderboard</span><span class="mb">Ranks</span></span></button>
+      <button id="m-me" data-mode="me" aria-pressed="false"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16M7 17v-5M12 17V6.5M17 17v-8"/></svg></span><span class="ml">Progress</span></button>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap grid">
+    <section id="prac" aria-label="Practice">
+      <div id="pickw"></div>
+      <div class="tracks" id="tracks"></div>
+      <div class="chips" id="chips"></div>
+      <article class="card" id="card" aria-live="polite"><p>Loading questions…</p></article>
+    </section>
+    <aside class="side" id="side" aria-label="Your progress"></aside>
+  </div>
+</main>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-h"></dialog>
+<script src="chess.js"></script>
+<script src="chess-bank.js"></script>
+<script src="gen.js"></script>
+<script>
+{
+const { TRACKS, make, seeded } = window.GYM;
+/* Where the page runs: inside claude.ai (account sync and leaderboard), in the Android app, or as a standalone website. */
+const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform()), IN_CLAUDE = !!(window.claude && window.claude.use);
+const $ = id => document.getElementById(id);
+const MOB = matchMedia('(max-width: 720px)'); // phone layout: bottom tab bar, picker sheet, Progress tab
+const testLabel = ms => ms == null ? 'Test' : `<span class="dk">Test </span>${mmss(ms)}`;
+const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const plain = h => String(h).replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<\/?[a-z][^>]*>/gi, '').replace(/&amp;/g, '&');
+const TOP = {};
+TRACKS.forEach(t => t.topics.forEach(([id, name]) => { TOP[id] = { id, name, tr: t.id }; }));
+const TRK = Object.fromEntries(TRACKS.map(t => [t.id, t]));
+const CORE = TRACKS.filter(t => !['trd', 'chs'].includes(t.id)); // the reasoning tracks used by the ladder and "All three"
+const dk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => dk(new Date());
+const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const num = v => Number.isFinite(+v) ? +v : 0;
+const GLYPH = {
+  chs: '<svg viewBox="0 0 30 30" fill="currentColor"><path d="M7.5 3.5h3.6V6h2.1V3.5h3.6V6h2.1V3.5h3.6v7l-2.7 2.7.9 8.3H9.3l.9-8.3-2.7-2.7z"/><rect x="6.50" y="23.30" width="17" height="3.70" rx="1"/></svg>',
+  trd: '<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 4v22M15 7v18M23 3v20"/><rect x="4" y="9" width="6" height="11" rx="1" fill="currentColor"/><rect x="12" y="11" width="6" height="8" rx="1"/><rect x="20" y="6" width="6" height="11" rx="1" fill="currentColor"/></svg>',
+  apt: '<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="9" cy="9" r="4"/><circle cx="21" cy="21" r="4"/><path d="M23 6 7 24"/></svg>',
+  ps: '<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="3"/><circle cx="24" cy="7" r="3"/><circle cx="24" cy="23" r="3"/><path d="M9 15h5l7-7M14 15l7 7"/></svg>',
+  pat: '<svg viewBox="0 0 30 30" fill="currentColor"><circle cx="6" cy="6" r="3"/><circle cx="15" cy="6" r="3"/><circle cx="24" cy="6" r="3"/><circle cx="6" cy="15" r="3"/><circle cx="15" cy="15" r="3"/><circle cx="24" cy="15" r="3" fill-opacity=".35"/><circle cx="6" cy="24" r="3"/><circle cx="15" cy="24" r="3" fill-opacity=".35"/><circle cx="24" cy="24" r="3" fill-opacity=".35"/></svg>',
+};
+
+/* ---------- saved progress ---------- */
+const KEY = 'reasoning-gym-v1';
+const blank = () => ({ v: 1, xp: 0, t: {}, h: {}, m: [], best: 0, daily: null, u: 0 });
+let P = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) P = Object.assign(blank(), JSON.parse(raw)); } catch (e) { }
+let ref = null, saving = false, pend = false, tmr = 0, where = 'local';
+const cache = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { } };
+const save = () => { P.u = Date.now(); cache(); pend = true; clearTimeout(tmr); tmr = setTimeout(flush, 600); syncBoard(); };
+async function flush() {
+  if (!ref || saving || !pend) return;
+  saving = true; pend = false;
+  try { await ref.set(JSON.parse(JSON.stringify(P))); where = 'db'; } catch (e) { where = 'fail'; }
+  saving = false; showSave();
+  if (pend) flush();
+}
+function showSave() {
+  const el = $('save'); if (!el) return;
+  el.textContent = where === 'db' ? 'Progress is saved to your account.' : where === 'fail' ? 'Couldn’t reach your account, so progress is saved in this browser for now.' : NATIVE ? 'Progress is saved on this device.' : 'Progress is saved in this browser.';
+}
+async function connect() {
+  try {
+    const c = window.claude; if (!c || !c.use) return noBoard();
+    const [db, user] = await Promise.all([c.use('db'), c.use('user')]);
+    if (!db || !user) return noBoard();
+    const id = await user.id(); if (!id) return noBoard();
+    DB = db; U = user; myId = id;
+    try { canPost = await user.can('data.write'); } catch (e) { canPost = null; }
+    try { owner = (await user.isOwner()) || false; } catch (e) { owner = false; }
+    listenBoard();
+    const r = db.doc('data/users/' + id + '/progress');
+    let to; const snap = await Promise.race([r.get(), new Promise((_, no) => { to = setTimeout(() => no(new Error('timeout')), 10000); })]);
+    clearTimeout(to);
+    if (snap.exists) {
+      const d = snap.data();
+      if (num(d.u) > num(P.u)) { P = Object.assign(blank(), JSON.parse(JSON.stringify(d))); cache(); syncRun(); resumeGame(); renderNav(); renderSide(); if (S.view === 'game') { S.sel = S.promo = null; renderCard(); gKick(); } }
+      else if (num(P.u) > num(d.u)) pend = true;
+    } else if (snap.metadata && snap.metadata.fromCache === false && P.u) pend = true;
+    ref = r; where = 'db'; showSave(); flush();
+  } catch (e) { showSave(); }
+}
+
+/* ---------- leaderboard ---------- */
+let DB = null, U = null, myId = null, canPost = null, owner = false;
+const B = { rows: [], ready: false, off: false, err: '', msg: '', names: {}, joining: false, rm: '' };
+const NOPOST = 'Your access to this page is view-only, so your scores can’t be posted. Ask the owner for Contributor or Editor access.';
+const last7 = () => { const d = new Date(), o = []; for (let i = 0; i < 7; i++) { o.push(dk(d)); d.setDate(d.getDate() - 1); } return o; };
+const yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dk(d); };
+const lastActive = () => Object.keys(P.h).filter(k => num(P.h[k] && P.h[k][0]) > 0).sort().pop() || '';
+const joined = () => !!myId && B.rows.some(r => r.id === myId);
+function myRow() {
+  const wk = {}; for (const k of last7()) { const v = P.h[k]; if (v && num(v[2])) wk[k] = num(v[2]); }
+  return { xp: num(P.xp), wk, best: num(P.best), dd: P.daily ? String(P.daily.d) : '', ds: P.daily ? num(P.daily.sc) : 0, dn: P.daily ? num(P.daily.n) : 10, st: streak(), la: lastActive(), ts: tst().stage - 1, tp: tBestPct(tst().stage - 1), u: Date.now() };
+}
+function rowOf(id, d) {
+  const wk = {}, w = d && typeof d.wk === 'object' && d.wk ? d.wk : {};
+  for (const k of last7()) if (num(w[k])) wk[k] = num(w[k]);
+  return { id, xp: num(d.xp), wk, best: num(d.best), dd: String(d.dd || ''), ds: num(d.ds), dn: num(d.dn) || 10, st: num(d.st), la: String(d.la || ''), ts: num(d.ts), tp: num(d.tp) };
+}
+function noBoard() { B.off = true; if (S.view === 'board') renderCard(); }
+function boardChanged() { if (S.view === 'board') renderCard(); else if (S.view === 'done' && $('rankline')) $('rankline').innerHTML = rankLine(S.sess.kind); }
+function listenBoard() {
+  const to = setTimeout(() => { if (!B.ready) { B.err = 'The leaderboard can’t be reached right now. It will fill in when the connection comes back.'; boardChanged(); } }, 10000);
+  DB.collection('board').onSnapshot(async snap => {
+    B.rows = snap.docs.filter(x => x.exists).map(x => rowOf(x.id, x.data() || {}));
+    if (!snap.metadata.fromCache) { B.ready = true; B.err = ''; clearTimeout(to); }
+    try { const ids = B.rows.map(r => r.id); if (ids.length) { const ps = await U.profiles(ids); for (const id of ids) B.names[id] = (ps && ps[id] && ps[id].name) || ''; } } catch (e) { }
+    boardChanged();
+  }, () => { clearTimeout(to); B.err = 'The leaderboard isn’t available right now.'; boardChanged(); });
+}
+let bT = 0, bBusy = false, bLast = '';
+const rowKey = r => JSON.stringify(Object.assign({}, r, { u: 0 }));
+function syncBoard() {
+  clearTimeout(bT);
+  bT = setTimeout(async () => {
+    if (!DB || !myId || !joined() || bBusy) return;
+    const r = myRow(), k = rowKey(r);
+    if (k === bLast) return;
+    bBusy = true;
+    try { await DB.doc('board/' + myId).set(r); bLast = k; B.msg = ''; }
+    catch (e) { if (e && e.code === 'invalid_argument') { canPost = false; B.msg = NOPOST; } else B.msg = 'Couldn’t update your leaderboard row. It will try again after your next answer.'; }
+    bBusy = false;
+    if (rowKey(myRow()) !== bLast && !B.msg) syncBoard();
+  }, 1500);
+}
+async function joinBoard() {
+  if (!DB || !myId || B.joining) return;
+  B.joining = true; B.msg = ''; renderCard();
+  try { const r = myRow(); await DB.doc('board/' + myId).set(r); bLast = rowKey(r); }
+  catch (e) { if (e && e.code === 'invalid_argument') { canPost = false; B.msg = NOPOST; } else B.msg = 'Couldn’t join just now. Try again in a moment.'; }
+  B.joining = false; renderCard();
+}
+async function dropRow(id) {
+  if (!DB || !B.rows.some(r => r.id === id)) return;
+  try { await DB.doc('board/' + id).delete(); B.msg = ''; if (id === myId) bLast = ''; }
+  catch (e) { B.msg = 'Couldn’t remove that row just now. Try again in a moment.'; }
+  B.rm = ''; renderCard();
+}
+const LBT = [['week', 'This week', 'XP earned over the last 7 days, today included.', 'Nobody on the board has earned XP in the last 7 days yet.'],
+  ['all', 'All time', 'Total XP earned in the app.', ''],
+  ['sprint', 'Sprint best', 'Most correct answers in one 90-second sprint.', 'Nobody on the board has finished a sprint yet.'],
+  ['daily', 'Today’s mix', 'Scores on today’s daily mix: everyone gets the same 10 questions.', 'Nobody on the board has done today’s mix yet.'],
+  ['test', 'Test ladder', 'Highest timed-test stage passed. Ties go to the better score on that stage.', 'Nobody on the board has passed a test stage yet.']];
+function ranked(t) {
+  const k7 = last7(), rows = B.rows.map(r => r.id === myId ? rowOf(r.id, myRow()) : r);
+  const L = rows.map(r => ({ r, v: t === 'week' ? k7.reduce((a, k) => a + num(r.wk[k]), 0) : t === 'all' ? r.xp : t === 'sprint' ? r.best : t === 'test' ? r.ts * 1000 + r.tp : r.dd === today() ? r.ds : -1 }))
+    .filter(x => t === 'all' || (t === 'daily' ? x.v >= 0 : x.v > 0))
+    .sort((a, b) => b.v - a.v || (a.r.id < b.r.id ? -1 : 1));
+  let pv = null, rk = 0; L.forEach((x, i) => { if (x.v !== pv) { rk = i + 1; pv = x.v; } x.rank = rk; });
+  return L;
+}
+const ini = n => (n.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
+function renderBoard(c) {
+  const t = S.lb || 'week', tab = LBT.find(x => x[0] === t);
+  let h = `<div class="intro"><h2>Leaderboard</h2><p>${tab[2]}</p></div><div class="seg" role="group" aria-label="Ranking">${LBT.map(([k, n]) => `<button id="lb-${k}" data-lb="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>`;
+  if (B.off) { c.innerHTML = h + '<p class="note">The leaderboard works when you’re signed in to claude.ai and open this page there.</p>'; return; }
+  if (!DB) { c.innerHTML = h + '<p class="note">Connecting to the leaderboard…</p>'; return; }
+  const me = joined();
+  if (!me && B.ready) h += canPost === false ? `<p class="note">${NOPOST}</p>` : `<div class="join"><div><b>Put your scores on the board</b><p>Everyone who can open this page will see your name, level, XP, streak, best sprint, today’s mix score and test ladder stage. You can leave at any time.</p></div><button class="btn" id="join" ${B.joining ? 'disabled' : ''}>${B.joining ? 'Joining…' : 'Join the leaderboard'}</button></div>`;
+  if (B.msg) h += `<p class="note">${esc(B.msg)}</p>`;
+  if (B.err) h += `<p class="note">${esc(B.err)}</p>`;
+  const L = ranked(t), top = L.length ? Math.max(1, L[0].v) : 1;
+  if (!B.ready && !B.rows.length && !B.err) h += '<p class="empty">Loading the board…</p>';
+  else if (!B.rows.length) h += `<p class="empty">No one has joined yet${me ? '' : '. Join to be the first'}.</p>`;
+  else if (!L.length) h += `<p class="empty">${tab[3]}</p>`;
+  else h += `<ol class="lbl">${L.map(x => {
+    const r = x.r, mine = r.id === myId, nm = B.names[r.id] || (mine ? 'You' : 'Someone'), st = r.la === today() || r.la === yday() ? r.st : 0;
+    const val = t === 'test' ? `Stage ${r.ts} <small>${r.tp}%</small>` : t === 'sprint' ? `${x.v} <small>correct</small>` : t === 'daily' ? `${x.v}<small>/${r.dn}</small>` : `${x.v} <small>XP</small>`;
+    const rm = owner && !mine ? (B.rm === r.id ? ` · Remove? <button class="lnk" data-rmy="${esc(r.id)}">Yes</button> <button class="lnk" data-rmn="1">No</button>` : ` · <button class="lnk" data-rm="${esc(r.id)}">Remove</button>`) : '';
+    return `<li class="${mine ? 'me' : ''}${x.rank <= 3 ? ' top' : ''}"><span class="rk">${x.rank}</span><span class="av" aria-hidden="true">${esc(ini(nm))}</span><div class="who"><b>${esc(nm)}${mine ? ' (you)' : ''}</b><small>Level ${lvInfo(r.xp).L}${st ? ` · ${st}-day streak` : ''}${rm}</small><div class="bar"><i style="width:${Math.max(0, x.v) / top * 100}%"></i></div></div><span class="val">${val}</span></li>`;
+  }).join('')}</ol>`;
+  if (me) h += '<p class="leave">You’re on the board. <button class="lnk" id="leave">Leave the leaderboard</button></p>';
+  c.innerHTML = h;
+}
+function rankLine(kind) {
+  if (!DB || !joined()) return DB && canPost !== false && B.ready ? '<p>Join the leaderboard to see how you compare.</p>' : '';
+  const t = kind === 'daily' ? 'daily' : 'sprint', L = ranked(t), x = L.find(y => y.r.id === myId);
+  if (!x) return '';
+  return `<p class="rankline">${t === 'daily' ? `You’re #${x.rank} of ${L.length} on today’s mix board.` : `Your best sprint ranks #${x.rank} of ${L.length} on the board.`}</p>`;
+}
+
+/* ---------- progress maths ---------- */
+const need = L => 50 * (L - 1) * L;
+const lvInfo = xp => { let L = 1; while (xp >= need(L + 1)) L++; return { L, cur: xp - need(L), span: need(L + 1) - need(L) }; };
+const tlv = tp => Math.min(3, Math.max(1, num(P.t[tp] && P.t[tp].l) || 1));
+const stat = ids => ids.reduce((a, id) => { const t = P.t[id] || {}; a.s += num(t.s); a.c += num(t.c); return a; }, { s: 0, c: 0 });
+function streak() {
+  const d = new Date(); let n = 0;
+  if (!P.h[dk(d)]) d.setDate(d.getDate() - 1);
+  while (P.h[dk(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function record(q, ok, ms, hinted) {
+  const t = P.t[q.topic] || (P.t[q.topic] = { s: 0, c: 0, ms: 0, l: 1, r: 0 });
+  t.s = num(t.s) + 1; t.c = num(t.c) + (ok ? 1 : 0); t.ms = num(t.ms) + ms; t.l = tlv(q.topic); t.r = num(t.r);
+  let note = '';
+  if (q.level === t.l) {
+    if (ok) { t.r = Math.max(0, t.r) + 1; if (t.r >= 3 && t.l < 3) { t.l++; t.r = 0; note = `Level up: ${TOP[q.topic].name} is now level ${t.l}.`; } }
+    else { t.r = Math.min(0, t.r) - 1; if (t.r <= -2 && t.l > 1) { t.l--; t.r = 0; note = `${TOP[q.topic].name} eased to level ${t.l}.`; } }
+  }
+  const xp = ok ? Math.round(10 * q.level * (hinted ? 0.5 : 1)) : 0;
+  P.xp = num(P.xp) + xp;
+  const d = today(), h = P.h[d] || [0, 0, 0]; P.h[d] = [num(h[0]) + 1, num(h[1]) + (ok ? 1 : 0), num(h[2]) + xp];
+  const keys = Object.keys(P.h).sort(); while (keys.length > 90) delete P.h[keys.shift()];
+  if (!ok) {
+    P.m = [{ d, tp: q.topic, q: plain(q.text + (q.lines ? ' ' + q.lines.join(' ') : '') + (q.seq ? ' ' + q.seq.join(' ') : '') + (q.note ? ' ' + q.note : '')), a: plain(q.options[q.answer]), e: plain(q.explain) }, ...(Array.isArray(P.m) ? P.m : [])].slice(0, 12);
+  }
+  save();
+  return { xp, note };
+}
+
+/* ---------- session state ---------- */
+let S = { mode: 'practice', track: 'pat', topic: 'all', q: null, pick: null, hint: false, t0: Date.now(), ms: 0, sess: null, view: 'q', fb: null, last: '' };
+function chooseTopic() {
+  if (S.topic !== 'all') return S.topic;
+  const ts = TRK[S.track].topics.map(t => t[0]).filter(t => t !== S.last);
+  return ts[Math.floor(Math.random() * ts.length)];
+}
+function newQ(topic) {
+  const tp = topic || chooseTopic();
+  S.q = make(TOP[tp].tr, tp, tlv(tp)); S.last = tp;
+  S.pick = null; S.hint = false; S.fb = null; S.t0 = Date.now(); S.ms = 0; S.view = 'q';
+}
+function hash(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+function dailyQs() {
+  const seed = hash('gym' + today()), r = seeded(seed);
+  const take = (a, n) => { a = a.slice(); const o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(r() * a.length), 1)[0]); return o; };
+  const plan = [...take(TRACKS[0].topics, 3).map(t => ['apt', t[0]]), ...take(TRACKS[1].topics, 3).map(t => ['ps', t[0]]), ...take(TRACKS[2].topics, 4).map(t => ['pat', t[0]])];
+  return take(plan, plan.length).map(([tr, tp], i) => make(tr, tp, 2, seed + i * 7919));
+}
+function setMode(m) {
+  if (m === 'me') { pauseTest(); S.me = true; render(); scrollTo(0, 0); return; }
+  const back = S.me; S.me = false;
+  if (m === S.mode && (back || m === 'practice' || (S.sess && S.view === 'q') || (m === 'test' && S.view === 'test'))) {
+    if (S.test && S.view === 'test' && !S.test.seen) S.test.seen = Date.now();
+    render(); scrollTo({ top: 0, behavior: back ? 'auto' : motion() }); return;
+  }
+  if (S.view === 'game') S.gback = true;
+  pauseTest(); S.mode = m; S.sess = null;
+  if (m === 'practice') { if (S.gback && P.game && !P.game.res) return openGame(); newQ(); }
+  else if (m === 'board') S.view = 'board';
+  else if (m === 'test') { if (S.test) { S.view = 'test'; S.test.seen = Date.now(); } else S.view = S.testRes && S.testRes.fresh ? 'test-done' : 'test-home'; }
+  else S.view = 'intro-' + m;
+  render();
+}
+function startDaily() {
+  const qs = dailyQs();
+  S.sess = { kind: 'daily', qs, i: 0, res: [], xp: 0 };
+  S.q = qs[0]; S.pick = null; S.hint = false; S.fb = null; S.t0 = Date.now(); S.view = 'q';
+  render();
+}
+function startSprint() {
+  S.sess = { kind: 'sprint', end: Date.now() + 90000, res: [], xp: 0, over: false };
+  newQ(); render();
+}
+function answer(i) {
+  if (S.pick != null || S.view !== 'q') return;
+  S.pick = i; S.ms = Date.now() - S.t0;
+  const ok = i === S.q.answer, r = record(S.q, ok, S.ms, S.hint);
+  S.fb = { ok, xp: r.xp, note: r.note };
+  if (S.sess) { S.sess.res.push({ q: S.q, pick: i, ok, ms: S.ms }); S.sess.xp += r.xp; }
+  render();
+  if (S.sess && S.sess.kind === 'sprint') { const q = S.q; setTimeout(() => { if (S.q === q && S.view === 'q') next(); }, ok ? 450 : 1100); }
+  else { const b = $('next'); if (b) b.focus({ preventScroll: true }); reveal('.fb'); }
+}
+function next() {
+  const ss = S.sess;
+  if (ss && ss.kind === 'daily') {
+    ss.i++;
+    if (ss.i >= ss.qs.length) return finish();
+    S.q = ss.qs[ss.i]; S.pick = null; S.hint = false; S.fb = null; S.t0 = Date.now(); S.view = 'q';
+  } else if (ss && ss.kind === 'sprint') {
+    if (Date.now() >= ss.end) return finish();
+    newQ();
+  } else newQ();
+  render();
+}
+function finish() {
+  const ss = S.sess; if (!ss || S.view === 'done') return;
+  const c = ss.res.filter(r => r.ok).length;
+  if (ss.kind === 'daily') {
+    if (!P.daily || P.daily.d !== today()) { P.daily = { d: today(), sc: c, n: ss.qs.length }; P.xp = num(P.xp) + 30; ss.xp += 30; ss.bonus = true; const h = P.h[today()] || [0, 0, 0]; P.h[today()] = [num(h[0]), num(h[1]), num(h[2]) + 30]; }
+  } else {
+    ss.prev = num(P.best); if (c > num(P.best)) P.best = c;
+  }
+  save(); S.view = 'done'; render();
+}
+
+/* ---------- timed tests ---------- */
+const STAGES = [[10, 20, 1], [10, 15, 1], [15, 20, 2], [20, 20, 2], [25, 20, 2], [30, 20, 3], [40, 24, 3], [50, 25, 3]]; // questions, minutes, level
+const LVN = ['Mixed', 'Easy', 'Medium', 'Hard'], PASS = 0.7, NS = [10, 15, 20, 25, 30, 40, 50], MS = [5, 10, 15, 20, 25, 30, 45, 60];
+function tst() {
+  const t = P.test && typeof P.test === 'object' ? P.test : (P.test = {});
+  t.stage = Math.min(STAGES.length + 1, Math.max(1, num(t.stage) || 1));
+  if (!t.best || typeof t.best !== 'object') t.best = {};
+  if (!Array.isArray(t.hist)) t.hist = [];
+  const c = t.cfg && typeof t.cfg === 'object' ? t.cfg : (t.cfg = {});
+  if (!NS.includes(c.n)) c.n = 10; if (!MS.includes(c.min)) c.min = 10; if (!['all', 'apt', 'ps', 'pat', 'trd', 'chs'].includes(c.tr)) c.tr = 'all'; if (![0, 1, 2, 3].includes(c.lv)) c.lv = 0; c.neg = c.neg === true;
+  return t;
+}
+const tBestPct = st => { const b = st > 0 && tst().best[st]; return b ? Math.round(num(b.c) / Math.max(1, num(b.n)) * 100) : 0; };
+const pqText = c => `That’s ${mmss(c.min * 60000 / c.n)} per question.`;
+function buildTest(n, lv, tr) {
+  const tops = (tr === 'all' ? CORE : [TRK[tr]]).flatMap(t => t.topics.map(x => x[0])), spec = [];
+  let bag = [];
+  for (let i = 0; i < n; i++) {
+    if (!bag.length) { bag = tops.slice(); for (let j = bag.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [bag[j], bag[k]] = [bag[k], bag[j]]; } }
+    const tp = bag.pop(); spec.push([tp, lv || tlv(tp), Math.floor(Math.random() * 2 ** 31)]);
+  }
+  return spec; // [topic, level, seed]: the same seed always rebuilds the same question
+}
+const fromSpec = spec => spec.map(([tp, l, sd]) => make(TOP[tp].tr, tp, l, sd));
+function startTest(kind, st) {
+  const D = tst(); let n, min, lv, tr = 'all', neg = false, name;
+  if (kind === 'ladder') { if (!(st >= 1 && st <= Math.min(D.stage, STAGES.length))) return; [n, min, lv] = STAGES[st - 1]; name = `Stage ${st}`; }
+  else { ({ n, min, lv, tr, neg } = D.cfg); name = 'Custom test'; }
+  const now = Date.now(), spec = buildTest(n, lv, tr);
+  S.test = { id: now.toString(36) + Math.random().toString(36).slice(2, 7), kind, stage: st || 0, name, n, min, lv, tr, neg, spec, qs: fromSpec(spec), ans: Array(n).fill(null), ms: Array(n).fill(0), i: 0, start: now, end: now + min * 60000, u: now, seen: now, conf: false };
+  S.mode = 'test'; S.sess = null; S.view = 'test'; keepRun(); render();
+}
+/* The running test is kept in P.run (saved like the rest of progress) so a reload picks it up again. */
+const runOf = T => ({ id: T.id, kind: T.kind, stage: T.stage, n: T.n, min: T.min, lv: T.lv, tr: T.tr, neg: T.neg, start: T.start, end: T.end, i: T.i, u: T.u, ans: T.ans.slice(), ms: T.ms.map(Math.round), qs: T.spec });
+function keepRun() { if (S.test && S.test.id && S.test.spec) { P.run = runOf(S.test); save(); } }
+function restoreRun(jump) {
+  const R = P.run;
+  if (S.test || !R || typeof R !== 'object') return;
+  const n = Array.isArray(R.qs) ? R.qs.length : 0;
+  const valid = n >= 1 && n <= 60 && typeof R.id === 'string' && (R.kind === 'ladder' || R.kind === 'custom') && num(R.end) > num(R.start) &&
+    R.qs.every(x => Array.isArray(x) && Object.hasOwn(TOP, x[0]) && [1, 2, 3].includes(x[1]) && Number.isInteger(x[2])) && !tst().hist.some(h => h.id === R.id);
+  let qs = null;
+  if (valid) try { qs = fromSpec(R.qs); } catch (e) { }
+  if (!qs) { P.run = null; return; }
+  const st = R.kind === 'ladder' ? Math.max(1, Math.min(STAGES.length, num(R.stage))) : 0, at = (a, i) => Array.isArray(a) ? a[i] : null;
+  S.test = { id: R.id, kind: R.kind, stage: st, name: st ? `Stage ${st}` : 'Custom test', n, min: Math.max(1, num(R.min)), lv: num(R.lv), tr: TRK[R.tr] ? R.tr : 'all', neg: R.neg === true,
+    spec: R.qs, qs, ans: qs.map((_, i) => [0, 1, 2, 3].includes(at(R.ans, i)) ? at(R.ans, i) : null), ms: qs.map((_, i) => num(at(R.ms, i))),
+    i: Math.max(0, Math.min(n - 1, num(R.i))), start: num(R.start), end: num(R.end), u: num(R.u), seen: 0, conf: false };
+  if (jump) { S.mode = 'test'; S.sess = null; S.view = 'test'; S.test.seen = Date.now(); }
+  if (Date.now() >= S.test.end) submitTest(true); else if (jump) render();
+}
+function syncRun() { // after newer progress arrives from the account
+  const T = S.test, R = P.run;
+  if (!T || !T.id) return restoreRun(S.mode === 'test' ? S.view !== 'test-done' : S.mode === 'practice' && S.view === 'q' && S.pick == null);
+  if (tst().hist.some(h => h.id === T.id)) { // already submitted on another device
+    S.test = null; S.tNote = 'That test was submitted on another device. Its score is under Recent tests.';
+    if (S.view === 'test') S.view = 'test-home';
+    return render();
+  }
+  if (R && R.id === T.id && num(R.u) > num(T.u)) { R.ans.forEach((a, i) => { if (i < T.n) T.ans[i] = [0, 1, 2, 3].includes(a) ? a : null; }); T.u = num(R.u); if (S.view === 'test') renderCard(); }
+  keepRun();
+}
+function tStamp() { const T = S.test; if (T && T.seen) { const now = Date.now(); T.ms[T.i] += now - T.seen; T.seen = now; } }
+function pauseTest() { if (S.test && S.test.seen) { tStamp(); S.test.seen = 0; keepRun(); } }
+function tGo(i) { const T = S.test; if (!T) return; tStamp(); T.i = Math.max(0, Math.min(T.n - 1, i)); T.conf = false; keepRun(); renderCard(); }
+function tPick(k) { const T = S.test; if (!T) return; T.ans[T.i] = k; T.u = Date.now(); T.conf = false; keepRun(); renderCard(); const b = $('t-next') || $('t-sub'); if (b) b.focus({ preventScroll: true }); }
+function submitTest(late) {
+  const T = S.test; if (!T) return;
+  tStamp(); S.test = null; P.run = null;
+  const xp0 = num(P.xp), D = tst(); let c = 0, w = 0;
+  const res = T.qs.map((q, i) => { const a = T.ans[i], ok = a === q.answer; if (a != null) { if (ok) c++; else w++; record(q, ok, T.ms[i], false); } return { q, pick: a, ok, ms: T.ms[i] }; });
+  const used = Math.min(T.end, Date.now()) - T.start;
+  let passed = false, unlocked = false, bonus = 0;
+  if (T.kind === 'ladder') {
+    passed = c / T.n >= PASS;
+    const b = D.best[T.stage];
+    if (!b || c > num(b.c) || (c === num(b.c) && used < num(b.ms))) D.best[T.stage] = { c, n: T.n, ms: used };
+    if (passed && D.stage === T.stage) {
+      D.stage = T.stage + 1; unlocked = true; bonus = 20 + 10 * T.stage; P.xp = num(P.xp) + bonus;
+      const h = P.h[today()] || [0, 0, 0]; P.h[today()] = [num(h[0]), num(h[1]), num(h[2]) + bonus];
+    }
+  }
+  D.hist = [{ id: T.id, d: today(), name: T.name, c, w, n: T.n, ms: used, min: T.min, neg: T.neg }, ...D.hist].slice(0, 8);
+  save();
+  S.testRes = { late: late === true, name: T.name, kind: T.kind, stage: T.stage, n: T.n, min: T.min, neg: T.neg, c, w, used, passed, unlocked, bonus, xp: num(P.xp) - xp0, res, fresh: S.mode !== 'test' };
+  if (S.mode === 'test') { S.view = 'test-done'; render(); } else { renderNav(); renderSide(); }
+}
+function renderTestHome(c) {
+  const D = tst(), cf = D.cfg, all = D.stage > STAGES.length;
+  const lad = STAGES.map(([n, min, lv], i) => {
+    const st = i + 1, b = D.best[st], lock = st > D.stage, nxt = st === D.stage, sec = min * 60 / n;
+    const status = lock ? '' : b ? `Best ${num(b.c)}/${num(b.n)}${st < D.stage ? ', passed' : ''}` : 'Not tried yet';
+    return `<li class="${lock ? 'lock' : ''}${nxt ? ' nxt' : ''}"><span class="sn">${st}</span><div class="si"><b>${n} questions in ${min} minutes</b><small>${LVN[lv]} · ${mmss(sec * 1000)} per question${status ? ' · ' + status : ''}</small><div class="bar"><i style="width:${sec / 120 * 100}%"></i></div></div>${lock ? `<span class="lk">Pass stage ${st - 1} to unlock</span>` : `<button class="btn${nxt ? '' : ' g'}" id="stage-${st}" data-stage="${st}">${b ? 'Retake' : 'Start'}</button>`}</li>`;
+  }).join('');
+  const opt = (arr, v, f) => arr.map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${f(x)}</option>`).join('');
+  const note = S.tNote ? `<p class="note">${S.tNote}</p>` : ''; S.tNote = '';
+  c.innerHTML = `<div class="intro"><h2>Timed tests</h2>${note}<p>Exam rules: one clock for the whole test, no hints, and answers are shown only after you submit. The clock keeps running if you leave or reload, and your answers are kept. Each stage adds questions or cuts the time per question. Score 70% or more to unlock the next stage.</p></div>
+    <section class="tsec"><h3>Test ladder</h3><p class="pq">${all ? 'You’ve passed every stage. Retake any stage to beat your best.' : `You’re on stage ${D.stage}. The bars show the time you get per question.`}</p><ol class="ladder">${lad}</ol></section>
+    <section class="cust"><h3>Custom test</h3>
+      <div class="cg"><label for="c-n">Questions<select id="c-n">${opt(NS, cf.n, x => x)}</select></label>
+      <label for="c-min">Time limit<select id="c-min">${opt(MS, cf.min, x => x + ' minutes')}</select></label>
+      <label for="c-tr">Track<select id="c-tr">${opt(['all', 'apt', 'ps', 'pat', 'trd', 'chs'], cf.tr, x => x === 'all' ? 'All three reasoning tracks' : TRK[x].name)}</select></label>
+      <label for="c-lv">Difficulty<select id="c-lv">${opt([0, 1, 2, 3], cf.lv, x => x ? LVN[x] : 'Your levels')}</select></label></div>
+      <label class="ck" for="c-neg"><input type="checkbox" id="c-neg"${cf.neg ? ' checked' : ''}>Negative marking: lose ¼ mark for each wrong answer</label>
+      <p class="pq" id="c-pq">${pqText(cf)}</p>
+      <div><button class="btn" id="go-custom">Start custom test</button></div></section>
+    ${D.hist.length ? `<section class="tsec"><h3>Recent tests</h3><ol class="hist">${D.hist.map(r => `<li><b>${esc(r.name)}</b><span>${esc(r.d)} · ${num(r.c)}/${num(r.n)} correct · ${mmss(num(r.ms))} of ${num(r.min)}:00</span></li>`).join('')}</ol></section>` : ''}`;
+}
+function renderTest(c) {
+  const T = S.test, q = T.qs[T.i], left = Math.max(0, T.end - Date.now()), sel = T.ans[T.i], na = T.ans.filter(a => a != null).length, un = T.n - na;
+  const mob = MOB.matches, clr = sel != null && !T.conf ? '<button class="lnk" id="t-clr">Clear answer</button>' : '';
+  // Phones: one header line (question, Clear, clock); the numbered row already shows what's answered.
+  let h = mob ? `<div class="qh"><span class="tag">Question ${T.i + 1} of ${T.n} · ${q.topicName}</span>${clr}<span class="clk tl${left < 60000 ? ' low' : ''}" id="tleft">${mmss(left)} left</span></div>`
+    : `<div class="qh"><span class="tag">${T.name} · ${T.n} questions${T.neg ? ' · negative marking' : ''}</span><span>${na} of ${T.n} answered</span><span class="clk tl${left < 60000 ? ' low' : ''}" id="tleft">${mmss(left)} left</span></div>`;
+  h += `    <div class="prog"><i id="tbar" style="width:${left / (T.min * 600)}%"></i></div>
+    <div class="pal" role="group" aria-label="Jump to a question">${T.qs.map((_, i) => `<button class="${i === T.i ? 'cur' : ''}${T.ans[i] != null ? ' an' : ''}" id="tq-${i}" data-tq="${i}" aria-label="Question ${i + 1}${T.ans[i] != null ? ', answered' : ''}"${i === T.i ? ' aria-current="true"' : ''}>${i + 1}</button>`).join('')}</div>
+    ${mob ? '' : `<p class="qn"><span>Question ${T.i + 1} · ${q.topicName}</span>${clr}</p>`}${qStem(q)}
+    <div class="opts ${optCls(q)}" role="group" aria-label="Answer options">${q.options.map((o, i) => `<button class="opt${i === sel ? ' sel' : ''}" id="ta-${i}" data-tans="${i}" aria-pressed="${i === sel}"${q.optSvg ? ` aria-label="Option ${'ABCD'[i]}: ${esc(q.aria ? q.aria[i] : o)}"` : ''}><b>${'ABCD'[i]}</b>${q.optSvg ? q.optSvg[i] : `<span>${o}</span>`}</button>`).join('')}</div>`;
+  h += T.conf ? `<div class="act pin conf"><span>${un ? `${un} question${un === 1 ? '' : 's'} unanswered. ` : ''}Submit now? Answers can’t be changed after this.</span><button class="btn" id="t-yes">Submit</button><button class="btn g" id="t-no">Keep going</button></div>`
+    : `<div class="act pin"><button class="btn g" id="t-prev" aria-label="Previous question"${T.i === 0 ? ' disabled' : ''}><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="tw">Previous</span></button>${T.i < T.n - 1 ? '<button class="btn" id="t-next">Next</button>' : ''}<button class="btn${T.i === T.n - 1 ? '' : ' g'}" id="t-sub">Submit<span class="tw"> test</span></button><span class="keys">Keys: 1–4 to answer, ← → to move</span></div>`;
+  c.innerHTML = h;
+  const pal = c.querySelector('.pal'), cur = pal && pal.querySelector('.cur');
+  if (cur && pal.scrollWidth > pal.clientWidth) { const a = pal.getBoundingClientRect(), b = cur.getBoundingClientRect(); pal.scrollLeft += b.left - a.left - (a.width - b.width) / 2; }
+}
+function renderTestDone(c) {
+  const R = S.testRes; R.fresh = false;
+  const pc = Math.round(R.c / R.n * 100), un = R.n - R.c - R.w, need = Math.ceil(PASS * R.n), nx = STAGES[R.stage];
+  const head = R.kind === 'ladder' ? (R.passed ? `Stage ${R.stage} passed` : `Stage ${R.stage}: not passed yet`) : 'Custom test complete';
+  const say = (R.late ? 'Time ran out while the page was closed, so the test was submitted with the answers you’d given. ' : '') + (R.kind !== 'ladder' ? '' : R.passed ? (R.unlocked ? (nx ? `Stage ${R.stage + 1} is unlocked: ${nx[0]} questions in ${nx[1]} minutes.` : 'That was the last stage: you’ve passed them all.') : 'You passed this stage again.') : `You need ${need} of ${R.n} to pass. Try again when you’re ready.`);
+  const tr = TRACKS.map(t => { const rs = R.res.filter(r => r.q.track === t.id); return rs.length ? { t, n: rs.length, c: rs.filter(r => r.ok).length } : null; }).filter(Boolean);
+  let rk = '';
+  if (R.kind === 'ladder' && DB && joined()) { const L = ranked('test'), x = L.find(y => y.r.id === myId); if (x) rk = `<p class="rankline">On the test ladder board you’re #${x.rank} of ${L.length}.</p>`; }
+  const again = R.kind === 'ladder' ? (R.passed && nx ? `<button class="btn" id="stage-${R.stage + 1}" data-stage="${R.stage + 1}">Start stage ${R.stage + 1}</button>` : `<button class="btn" id="stage-${R.stage}" data-stage="${R.stage}">Try stage ${R.stage} again</button>`) : '<button class="btn" id="go-custom">Same settings again</button>';
+  c.innerHTML = `<div class="intro"><h2>${head}</h2>${say ? `<p>${say}</p>` : ''}
+    <div class="score"><b>${R.c}</b><span>/ ${R.n} correct</span></div>
+    ${R.neg ? `<p><strong>Marks: ${fmtN(R.c - R.w / 4)}</strong> (${R.c} right, minus ¼ for each of ${R.w} wrong)</p>` : ''}
+    <p>${pc}% · ${un} unanswered · ${mmss(R.used)} used of ${R.min}:00 · +${R.xp} XP${R.bonus ? `, including a ${R.bonus} XP stage bonus` : ''}.</p>${rk}
+    <div class="sk">${tr.map(x => `<div class="row"><b>${x.t.name}</b><span class="n">${x.c} of ${x.n}</span><div class="bar"><i style="width:${x.c / x.n * 100}%"></i></div></div>`).join('')}</div>
+    <ol class="rev">${R.res.map((r, i) => `<li class="${r.pick == null ? 'skp' : r.ok ? 'ok' : 'no'}"><details><summary><span class="mk">${r.pick == null ? 'Skipped' : r.ok ? 'Right' : 'Wrong'}</span><span>${i + 1}. ${r.q.topicName}: ${esc(plain(r.q.text))} <small>${mmss(r.ms)}</small></span></summary>
+      ${r.q.lines ? `<p>${r.q.lines.join('<br>')}</p>` : ''}${r.q.seq ? `<p>${r.q.seq.join(' ')}</p>` : ''}${seen(r.q)}
+      <p><strong>Answer:</strong> ${r.q.options[r.q.answer]}${r.pick != null && !r.ok ? ` (you chose ${r.q.options[r.pick]})` : ''}</p><p>${r.q.explain}</p></details></li>`).join('')}</ol></div>
+    <div class="act pin">${again}<button class="btn g" id="to-tests">All tests</button></div>`;
+}
+const fmtN = v => (Math.round(v * 100) / 100).toString().replace('-', '−');
+
+/* ---------- chess against the computer ----------
+   The game is kept in P.game as a list of moves, so it survives a reload like the rest of progress. */
+const CHS = window.CHESS, GLV = ['', 'Easy', 'Medium', 'Hard'], GXP = [0, 30, 60, 120];
+document.body.insertAdjacentHTML('afterbegin', CHS.defs());
+function gcfg() { const c = P.gcfg && typeof P.gcfg === 'object' ? P.gcfg : (P.gcfg = {}); if (![1, 2, 3].includes(c.lv)) c.lv = 1; if (!['w', 'b', 'r'].includes(c.side)) c.side = 'w'; return c; }
+const gShow = () => MOB.matches ? scrollTo(0, 0) : $('card').scrollIntoView({ block: 'start' });
+function openGame() {
+  pauseTest(); closeSheet(); S.me = false; S.mode = 'practice'; S.sess = null; S.track = 'chs'; S.topic = 'all'; S.view = 'game'; S.gback = false; S.sel = null; S.promo = null; S.gconf = false;
+  if (P.game) { P.game.open = true; save(); }
+  render(); gShow(); gKick();
+}
+function leaveGame() { S.gback = false; S.sel = null; S.promo = null; S.gconf = false; if (P.game && P.game.open) { P.game.open = false; save(); } }
+function resumeGame() { // carry on with an open game after a reload, unless something else has been started
+  if (S.test || S.me || S.sess || S.mode !== 'practice' || S.view !== 'q' || S.pick != null || S.hint || !P.game || !P.game.open || P.game.res) return;
+  S.track = 'chs'; S.topic = 'all'; S.view = 'game';
+}
+let gMemo = { k: '' };
+function gNow() { // the live position, rebuilt from the saved moves
+  const g = P.game; if (!g || !Array.isArray(g.mv) || ![1, 2, 3].includes(g.lv) || ![1, -1].includes(g.me)) return P.game = null;
+  const k = g.id + g.mv.join(); if (gMemo.k === k) return gMemo;
+  const p = CHS.parse(CHS.START), keys = [CHS.key(p)], sans = []; let last = null;
+  for (const u of g.mv) { const m = CHS.find(p, u); if (m == null) return P.game = null; sans.push(CHS.san(p, m)); CHS.play(p, m); p.st = []; keys.push(CHS.key(p)); last = m; }
+  return gMemo = { k, p, keys, sans, last };
+}
+function gStart() {
+  const c = gcfg(), me = c.side === 'r' ? (Math.random() < .5 ? 1 : -1) : c.side === 'b' ? -1 : 1;
+  P.game = { id: Date.now().toString(36), lv: c.lv, me, mv: [], tb: 0, res: null, open: true };
+  save(); render(); gShow(); gKick();
+}
+function gEnd(r, why) { // r: 1 the player won, 0 draw, -1 lost
+  const g = P.game; if (!g || g.res) return;
+  const xp = Math.round(GXP[g.lv] * (r > 0 ? 1 : r === 0 ? .5 : 0) * (g.tb ? .5 : 1)), d = today(), h = P.h[d] || [0, 0, 0];
+  g.res = { r, why, xp }; P.xp = num(P.xp) + xp; P.h[d] = [num(h[0]), num(h[1]), num(h[2]) + xp];
+  const C = P.chess && typeof P.chess === 'object' ? P.chess : (P.chess = {}), row = Array.isArray(C[g.lv]) ? C[g.lv].map(num) : [0, 0, 0]; row[1 - r]++; C[g.lv] = row; // [won, drawn, lost]
+  S.sel = null; S.promo = null; save(); render();
+}
+function gCheckEnd() {
+  const N = gNow(), g = P.game; if (!N) return true;
+  const { p, keys } = N, me = g.me;
+  if (!CHS.legal(p).length) { if (CHS.inCheck(p)) gEnd(p.t === me ? -1 : 1, 'Checkmate.'); else gEnd(0, `Stalemate: ${p.t === me ? 'you have' : 'the computer has'} no legal move.`); }
+  else if (CHS.bare(p)) gEnd(0, 'Neither side has enough pieces left to give mate.');
+  else if (keys.filter(k => k === keys[keys.length - 1]).length >= 3) gEnd(0, 'The same position came up three times.');
+  else if (p.h >= 100) gEnd(0, 'Fifty moves each without a capture or a pawn move.');
+  return !!g.res;
+}
+function gPlay(m) { P.game.mv.push(CHS.uci(m)); S.sel = null; S.promo = null; S.gconf = false; if (gCheckEnd()) return; save(); if (S.view === 'game') renderCard(); gKick(); }
+let gTok = 0;
+function gKick() { // let the computer move if it is its turn
+  const g = P.game, N = g && !g.res && gNow(); if (!N || N.p.t === g.me) return;
+  const tok = ++gTok, id = g.id, n = g.mv.length;
+  setTimeout(() => {
+    const h = P.game; if (tok !== gTok || !h || h.id !== id || h.mv.length !== n || h.res) return;
+    const X = gNow(), m = CHS.think(X.p, h.lv, X.keys); X.p.st = []; if (m != null) gPlay(m);
+  }, 420);
+}
+function gTap(s) {
+  const g = P.game, N = gNow(); if (!N || g.res || N.p.t !== g.me) return;
+  const i = CHS.sq(s), own = N.p.b[i] * g.me > 0; S.promo = null;
+  if (S.sel && !own) {
+    const f = CHS.sq(S.sel), L = CHS.legal(N.p).filter(m => CHS.from(m) === f && CHS.to(m) === i);
+    if (L.length > 1) { S.promo = S.sel + s; return renderCard(); }
+    if (L.length) return gPlay(L[0]);
+  }
+  S.sel = own && S.sel !== s ? s : null; renderCard();
+}
+function gPromote(c) { const N = gNow(); if (c === 'x') { S.promo = null; S.sel = null; return renderCard(); } const m = N && CHS.find(N.p, S.promo + c); if (m != null) gPlay(m); }
+function gTakeBack() {
+  const g = P.game, N = gNow(); if (!N || g.res || N.p.t !== g.me || g.mv.length < 2) return;
+  g.mv.splice(-2); g.tb = num(g.tb) + 1; S.sel = null; S.promo = null; save(); renderCard();
+}
+function renderGame(c) {
+  const N = P.game && gNow();
+  if (!N) {
+    const f = gcfg(), C = P.chess || {}, rec = [1, 2, 3].filter(l => Array.isArray(C[l])).map(l => `${GLV[l]}: ${C[l].map((n, i) => `${num(n)} ${['won', 'drawn', 'lost'][i]}`).join(', ')}`);
+    const seg = (k, L, v) => `<div class="seg gs" role="group" aria-label="${k === 'glv' ? 'Strength' : 'Colour'}">${L.map(([a, n]) => `<button id="${k}-${a}" data-${k}="${a}" aria-pressed="${v === a}">${n}</button>`).join('')}</div>`;
+    c.innerHTML = `<div class="intro"><h2>Play the computer</h2><p>A full game of chess. Tap a piece to see where it can go, then tap a square. Your game is saved, so you can leave and come back to it.</p>
+      <div class="gset"><h3>Strength</h3>${seg('glv', [[1, 'Easy'], [2, 'Medium'], [3, 'Hard']], f.lv)}</div>
+      <div class="gset"><h3>Your pieces</h3>${seg('gsd', [['w', 'White'], ['b', 'Black'], ['r', 'Random']], f.side)}</div>
+      <p>${GLV[f.lv]}: ${GXP[f.lv]} XP for a win, ${GXP[f.lv] / 2} for a draw. Taking moves back is fine, but halves the XP.</p>${rec.length ? `<p><strong>Your record.</strong> ${rec.join('. ')}.</p>` : ''}</div>
+      <div class="act pin"><button class="btn" id="g-start">Start game</button><button class="btn g" id="g-exit">Chess puzzles</button></div>`;
+    return;
+  }
+  const g = P.game, { p, last, sans } = N, me = g.me, mine = p.t === me && !g.res, had = document.activeElement && document.activeElement.id, ck = CHS.inCheck(p) ? p.k[p.t > 0 ? 0 : 1] : -1;
+  const go = S.sel && mine ? CHS.legal(p).filter(m => CHS.from(m) === CHS.sq(S.sel)).map(CHS.to) : [];
+  let bd = '';
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+    const i = (me > 0 ? 7 - r : r) * 16 + (me > 0 ? f : 7 - f), v = p.b[i], n = CHS.sn(i), t = go.includes(i);
+    const cl = ['sq', (i >> 4) + (i & 7) & 1 ? '' : 'd', last != null && (CHS.from(last) === i || CHS.to(last) === i) ? 'lm' : '', i === ck ? 'ck' : '', S.sel === n ? 'sl' : '', t ? 'tg' : '', t && v ? 'x' : ''].filter(Boolean).join(' ');
+    bd += `<button class="${cl}" id="b-${n}" data-sq="${n}" aria-label="${n}${v ? `, ${v > 0 ? 'white' : 'black'} ${CHS.NAME[Math.abs(v)]}` : ''}${t ? ', can move here' : ''}">${f ? '' : `<em class="r">${n[1]}</em>`}${r === 7 ? `<em class="f">${n[0]}</em>` : ''}${v ? CHS.piece(v) : ''}</button>`;
+  }
+  // Pieces each side has taken, and who is ahead on points
+  const left = v => CHS.SQ.filter(i => p.b[i] === v).length, full = [0, 8, 2, 2, 2, 1], lead = CHS.material(p) * me;
+  const strip = (t, name, up) => `<div class="gp"><i class="${t < 0 ? 'k' : ''}"></i><span>${name}</span><span class="cap2">${[5, 4, 3, 2, 1].map(v => CHS.piece(-t * v).repeat(Math.max(0, full[v] - left(-t * v)))).join('')}${up > 0 ? `<b>+${up}</b>` : ''}</span></div>`;
+  const say = g.res ? `${g.res.r > 0 ? 'You win!' : g.res.r === 0 ? 'It’s a draw.' : 'The computer wins.'} ${esc(g.res.why)}${g.res.xp ? ` +${num(g.res.xp)} XP` : ''}` : mine ? (ck >= 0 ? 'You’re in check' : 'Your move') : 'Computer is thinking…';
+  const act = S.promo && mine ? `<div class="act pin"><div class="prm" role="group" aria-label="Promote the pawn to">Promote to ${['q', 'r', 'b', 'n'].map(x => { const v = { q: 5, r: 4, b: 3, n: 2 }[x]; return `<button class="pc2" id="pr-${x}" data-pro="${x}" aria-label="${CHS.NAME[v]}">${CHS.piece(v * me)}</button>`; }).join('')}</div></div>`
+    : S.gconf && !g.res ? '<div class="act pin conf"><span>Resign this game?</span><button class="btn" id="g-yes">Resign</button><button class="btn g" id="g-no">Keep playing</button></div>'
+      : g.res ? '<div class="act pin"><button class="btn" id="g-new">New game</button><button class="btn g" id="g-exit">Chess puzzles</button></div>'
+        : `<div class="act pin"><button class="btn g" id="g-back"${mine && g.mv.length > 1 ? '' : ' disabled'}>Take back</button><button class="btn g" id="g-res">Resign</button></div>`;
+  c.innerHTML = `<p class="gst"><span role="status">${say}</span>${g.res ? '' : '<button class="lnk" id="g-exit">Puzzles</button>'}</p>
+    <div class="gb">${strip(-me, `Computer · ${GLV[g.lv]}`, -lead)}<div class="bd" role="group" aria-label="Chess board">${bd}</div>${strip(me, 'You', lead)}</div>
+    ${sans.length ? `<p class="gml" aria-label="Moves">${sans.map((x, i) => i % 2 ? `<b>${x}</b>` : `${i / 2 + 1}. <b>${x}</b>`).join(' ')}</p>` : ''}${act}`;
+  if (had && had.startsWith('b-') && $(had)) $(had).focus({ preventScroll: true });
+  const ml = c.querySelector('.gml'); if (ml) ml.scrollTop = ml.scrollHeight;
+}
+
+/* ---------- rendering ---------- */
+const dots = n => `<span class="dots" aria-label="Level ${n} of 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+function renderNav() {
+  const me = !!S.me && MOB.matches;
+  document.body.classList.toggle('me-open', me);
+  document.body.classList.toggle('testing', !me && S.view === 'test' && !!S.test); // phones hide the title bar during a test
+  ['practice', 'daily', 'sprint', 'test', 'board'].forEach(m => $('m-' + m).setAttribute('aria-pressed', !me && S.mode === m));
+  $('m-me').setAttribute('aria-pressed', me);
+  $('m-test').querySelector('.ml').innerHTML = testLabel(S.test ? Math.max(0, S.test.end - Date.now()) : null);
+  const pick = S.mode === 'practice' || (S.mode === 'sprint' && S.view !== 'q'), pt = TRK[S.track];
+  const inGame = S.view === 'game';
+  $('pickw').hidden = !pick || inGame;
+  $('pickw').innerHTML = pick ? `<button class="pick" id="pick" aria-haspopup="dialog">${GLYPH[pt.id]}<span class="pt"><b>${pt.name}</b><span>${S.topic === 'all' ? 'All topics, mixed' : `${TOP[S.topic].name} · level ${tlv(S.topic)}`}</span></span><span class="pc">Change</span></button>` : '';
+  const dailyMode = S.mode === 'daily' || S.mode === 'board' || S.mode === 'test';
+  $('tracks').innerHTML = TRACKS.map(t => `<button class="tr" id="tr-${t.id}" data-track="${t.id}" aria-pressed="${!dailyMode && S.track === t.id}">${GLYPH[t.id]}<span><b>${t.name}</b><small>${t.blurb}</small></span></button>`).join('');
+  $('chips').innerHTML = dailyMode ? '' : [['all', 'All topics']].concat(TRK[S.track].topics).map(([id, name]) =>
+    `<button class="chip" id="tp-${id}" data-topic="${id}" aria-pressed="${!inGame && S.topic === id}">${name}${id !== 'all' ? `<span class="d">Lv ${tlv(id)}</span>` : ''}</button>`).join('') + (S.track === 'chs' ? playChip('tp', inGame) : '');
+  $('chips').hidden = dailyMode;
+}
+const playChip = (id, on) => `<button class="chip" id="${id}-game" data-game="1" aria-pressed="${on}">Play the computer</button>`;
+const XI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function openSheet() {
+  const d = $('sheet');
+  d.innerHTML = `<div class="sh-h"><h2 id="sheet-h">Choose what to practise</h2><button class="x" id="sheet-x" aria-label="Close">${XI}</button></div><div class="sh-b">${TRACKS.map(t => `<section aria-label="${t.name}"><h3>${GLYPH[t.id]}<span>${t.name}<small>${t.blurb}</small></span></h3><div class="chips">${[['all', 'All topics']].concat(t.topics).map(([id, name]) =>
+    `<button class="chip" id="${id === 'all' ? 'sa-' + t.id : 'sp-' + id}" data-track="${t.id}" data-topic="${id}" aria-pressed="${S.track === t.id && S.topic === id && S.view !== 'game'}">${name}${id !== 'all' ? `<span class="d">Lv ${tlv(id)}</span>` : ''}</button>`).join('')}${t.id === 'chs' ? playChip('sp', S.view === 'game') : ''}</div></section>`).join('')}</div>`;
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  const cur = d.querySelector('.chip[aria-pressed=true]'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+}
+const closeSheet = () => { const d = $('sheet'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } };
+/* On phones, keep the question in view when it changes, and show feedback above the pinned buttons. */
+function toCard() { if (!MOB.matches) return; const c = $('card'); if (c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); }
+/* Phones: fit a picture puzzle above the tab bar (and above pinned test buttons), measured as if
+   the page were scrolled to the top. Answers go in two rows of two, at 90-120px, when that fits:
+   for a mirror puzzle the figure may shrink to 200px for it, other figures keep their size.
+   Otherwise answers go in one row and the figure shrinks until everything fits. */
+let tight = false; // this screen has needed the compact board layout, so keep it for every board
+function fitFig() {
+  const c = $('card'), B = document.body.classList; c.style.removeProperty('--fit'); c.style.removeProperty('--ofit'); c.classList.remove('o2');
+  const brd = MOB.matches && ['q', 'test'].includes(S.view) && c.querySelector('.fig.b svg'); B.toggle('tbd', !!(brd && tight));
+  if (!MOB.matches || !['q', 'test', 'game'].includes(S.view)) return;
+  const pin = c.querySelector('.act.pin'), lim = document.querySelector('.modes').getBoundingClientRect().top - (pin ? pin.offsetHeight : 0) - (S.view === 'game' ? 6 : 10);
+  if (S.view === 'game') { // the board gives way until the whole game screen fits
+    const g = c.querySelector('.gb'); if (!g) return;
+    const w = g.offsetWidth, ov = g.getBoundingClientRect().bottom + scrollY - lim;
+    if (ov > 0) c.style.setProperty('--fit', Math.max(220, Math.floor(w - ov)) + 'px');
+    return;
+  }
+  const o = c.querySelector('.opts.vis') || (c.querySelector('.fig.b,.fig.n') && c.querySelector('.opts')); if (!o) return;
+  const svg = c.querySelector('.fig.m svg, .fig.g svg, .fig.b svg, .fig.n svg'), mir = !!c.querySelector('.fig.g svg'), vis = o.classList.contains('vis');
+  const over = () => o.getBoundingClientRect().bottom + scrollY - lim, r = svg && svg.getBoundingClientRect();
+  const fitTo = ov => r.width - ov * r.width / r.height;
+  let ov;
+  if (vis) {
+    c.classList.add('o2'); ov = over();
+    if (ov > 0) { c.style.setProperty('--ofit', Math.max(c.querySelector('.fig.n') ? 66 : 90, Math.floor(o.querySelector('svg').getBoundingClientRect().width - ov / 2)) + 'px'); ov = over(); }
+    if (ov <= 0) return;
+    if (r && r.width && (mir ? fitTo(ov) >= Math.min(r.width, 200) : !!c.querySelector('.fig.n') && fitTo(ov) >= r.width * .6)) { c.style.setProperty('--fit', Math.floor(fitTo(ov)) + 'px'); return; }
+    c.classList.remove('o2'); c.style.removeProperty('--ofit');
+  }
+  if (!svg) return;
+  ov = over();
+  if (brd) { // a board stays big enough to read, even if the last answers then need a small scroll
+    if (!tight && ov > 0 && fitTo(ov) < 290) { tight = true; return fitFig(); }
+    if (ov > 0) c.style.setProperty('--fit', Math.floor(Math.max(236, fitTo(ov))) + 'px');
+  } else if (ov > 0 && r.width) c.style.setProperty('--fit', Math.round(Math.max(r.width * .55, fitTo(ov))) + 'px');
+}
+function reveal(sel) { if (!MOB.matches) return; const el = document.querySelector('#card ' + sel); if (el) el.scrollIntoView({ block: 'nearest', behavior: motion() }); }
+const figOf = (q, done) => `<div class="fig ${q.topic === 'matrix' ? 'm' : q.topic === 'mirror' ? 'g' : q.board ? 'b' : q.fw ? 'n' : 'r'}"${q.fw ? ` style="--fw:${q.fw}px"` : ''}>${done && q.svg2 || q.svg}</div>`;
+// In a results list: the picture itself when there is one, otherwise the text that stands in for it.
+const seen = q => q.svg ? figOf(q, true) : q.note ? `<p>${q.note}</p>` : '';
+const optCls = q => q.optSvg ? 'vis' : q.two ? 'two' : '';
+function qStem(q, done) {
+  let h = `<h2 class="qt">${q.text}</h2>`;
+  if (q.lines) h += `<ul class="lines">${q.lines.map(l => `<li>${l}</li>`).join('')}</ul>`;
+  if (q.seq) h += `<div class="seq" aria-label="${esc(q.seq.join(' '))}">${q.seq.map(x => `<span class="${x === '?' ? 'q' : /^:+$/.test(x) ? 'sep' : ''}">${x}</span>`).join('')}</div>`;
+  if (q.svg) h += figOf(q, done);
+  if (q.html) h += q.html;
+  return h;
+}
+function qBody(q) {
+  const done = S.pick != null;
+  let h = qStem(q, done);
+  h += `<div class="opts ${optCls(q)}" role="group" aria-label="Answer options">${q.options.map((o, i) => {
+    const cls = !done ? '' : i === q.answer ? ' ok' : i === S.pick ? ' no' : ' dim';
+    return `<button class="opt${cls}" id="opt-${i}" data-opt="${i}" ${done ? 'disabled' : ''} ${q.optSvg ? `aria-label="Option ${'ABCD'[i]}: ${esc(q.aria ? q.aria[i] : o)}"` : ''}><b>${'ABCD'[i]}</b>${q.optSvg ? q.optSvg[i] : `<span>${o}</span>`}</button>`;
+  }).join('')}</div>`;
+  if (S.hint && !done) h += `<div class="hint"><b>Hint.</b> ${q.hint}</div>`;
+  if (done && S.fb) {
+    const sprint = S.sess && S.sess.kind === 'sprint';
+    h += `<div class="fb ${S.fb.ok ? 'ok' : 'no'}"><strong>${S.fb.ok ? 'Correct' : 'Not quite'}${S.fb.xp ? ` · +${S.fb.xp} XP` : ''}</strong>${sprint ? '' : `<p>${q.explain}</p>`}${S.fb.note && !sprint ? `<p class="up">${S.fb.note}</p>` : ''}</div>`;
+  }
+  return h;
+}
+let shown = '';
+function renderCard() {
+  drawCard();
+  const c = $('card'); c.classList.toggle('tv', S.view === 'test'); c.classList.toggle('gv', S.view === 'game' && !!P.game); c.setAttribute('aria-live', S.view === 'game' ? 'off' : 'polite');
+  const k = S.view + '|' + (S.view === 'test' && S.test ? S.test.id + S.test.i : S.view === 'q' && S.q ? S.q.text + S.q.options.join() + (S.q.note || '') : S.view === 'game' && P.game ? P.game.id + !!P.game.res + !!S.promo : '');
+  if (k !== shown) { shown = k; fitFig(); toCard(); }
+}
+function drawCard() {
+  const c = $('card'), ss = S.sess;
+  if (S.view === 'board') return renderBoard(c);
+  if (S.view === 'game') return renderGame(c);
+  if (S.view === 'test-home') return renderTestHome(c);
+  if (S.view === 'test' && !S.test) S.view = 'test-home';
+  if (S.view === 'test') return renderTest(c);
+  if (S.view === 'test-done' && S.testRes) return renderTestDone(c);
+  if (S.view === 'intro-daily') {
+    const done = P.daily && P.daily.d === today();
+    c.innerHTML = `<div class="intro"><h2>Today’s daily mix</h2>
+      <p>Ten questions at level 2: three aptitude, three problem solving and four pattern recognition. Everyone gets the same set today, and a new one tomorrow. Finishing earns a 30 XP bonus once a day.</p>
+      <div class="mix">${dailyQs().map(q => `<span>${q.topicName}</span>`).join('')}</div>
+      ${done ? `<p><strong>Done today: ${num(P.daily.sc)} of ${num(P.daily.n)} correct.</strong> You can retake it for practice.</p>` : ''}</div>
+      <div class="act pin"><button class="btn" id="go-daily">${done ? 'Retake today’s mix' : 'Start the daily mix'}</button><button class="btn g" id="to-practice">Back to practice</button></div>`;
+    return;
+  }
+  if (S.view === 'intro-sprint') {
+    c.innerHTML = `<div class="intro"><h2>90-second sprint</h2>
+      <p>Answer as many ${TRK[S.track].name.toLowerCase()} questions as you can in 90 seconds${S.topic !== 'all' ? `, all on ${TOP[S.topic].name.toLowerCase()}` : ''}. Answers move on by themselves; the worked solutions wait for you at the end. Pick a different track or topic above first if you like.</p>
+      <p>Best so far: <strong>${num(P.best)} correct</strong>.</p></div>
+      <div class="act pin"><button class="btn" id="go-sprint">Start sprint</button><button class="btn g" id="to-practice">Back to practice</button></div>`;
+    return;
+  }
+  if (S.view === 'done') {
+    const n = ss.res.length, k = ss.res.filter(r => r.ok).length, avg = n ? Math.round(ss.res.reduce((a, r) => a + r.ms, 0) / n / 100) / 10 : 0;
+    const extra = ss.kind === 'daily' ? (ss.bonus ? 'Includes the 30 XP daily bonus.' : 'Retake: no daily bonus.') : (k > ss.prev ? `New best, up from ${ss.prev}.` : `Your best is ${num(P.best)}.`);
+    c.innerHTML = `<div class="intro"><h2>${ss.kind === 'daily' ? 'Daily mix complete' : 'Sprint over'}</h2>
+      <div class="score"><b>${k}</b><span>/ ${n} correct</span></div>
+      <p>${n ? Math.round(k / n * 100) : 0}% accuracy · ${avg} s per question · +${ss.xp} XP. ${extra}</p><div id="rankline">${rankLine(ss.kind)}</div>
+      <ol class="rev">${ss.res.map(r => `<li class="${r.ok ? 'ok' : 'no'}"><details><summary><span class="mk">${r.ok ? 'Right' : 'Missed'}</span><span>${r.q.topicName}: ${esc(plain(r.q.text))}</span></summary>
+        ${r.q.lines ? `<p>${r.q.lines.join('<br>')}</p>` : ''}${r.q.seq ? `<p>${r.q.seq.join(' ')}</p>` : ''}${seen(r.q)}
+        <p><strong>Answer:</strong> ${r.q.options[r.q.answer]}${r.ok ? '' : ` (you chose ${r.q.options[r.pick]})`}</p><p>${r.q.explain}</p></details></li>`).join('')}</ol></div>
+      <div class="act pin"><button class="btn" id="${ss.kind === 'daily' ? 'go-daily' : 'go-sprint'}">${ss.kind === 'daily' ? 'Retake' : 'Sprint again'}</button><button class="btn g" id="to-board">Leaderboard</button><button class="btn g" id="to-practice">Back to practice</button></div>`;
+    return;
+  }
+  const q = S.q, done = S.pick != null;
+  let head = `<div class="qh"><span class="tag"><span class="tn">${q.trackName} · </span>${q.topicName}</span>${dots(q.level)}`;
+  if (ss && ss.kind === 'daily') head += `<span>Question ${ss.i + 1} of ${ss.qs.length}</span>`;
+  if (ss && ss.kind === 'sprint') head += `<span>${ss.res.filter(r => r.ok).length} correct · <span id="cdt">${Math.ceil(Math.max(0, ss.end - Date.now()) / 1000)}s</span> left</span>`;
+  if (!ss && q.track === 'chs') head += '<button class="lnk" data-game="1" aria-label="Play a game">Play<span class="tn"> a game</span></button>';
+  head += `<span class="clk" id="clk">${mmss(done ? S.ms : Date.now() - S.t0)}</span></div>`;
+  if (ss && ss.kind === 'daily') head += `<div class="prog"><i style="width:${(ss.i + (done ? 1 : 0)) / ss.qs.length * 100}%"></i></div>`;
+  if (ss && ss.kind === 'sprint') head += `<div class="prog"><i id="cd" style="width:${Math.max(0, (ss.end - Date.now()) / 900)}%"></i></div>`;
+  let act = '';
+  if (!ss || ss.kind === 'daily') {
+    act = `<div class="act${done ? ' pin' : ''}">${!done && !S.hint ? '<button class="btn g" id="hint">Hint</button>' : ''}${!done && !ss ? '<button class="btn g" id="skip">Skip</button>' : ''}${done ? `<button class="btn" id="next">${ss && ss.i === ss.qs.length - 1 ? 'See results' : 'Next question'}</button>` : ''}<span class="keys">Keys: 1–4 to answer, H for a hint, Enter for next</span></div>`;
+  } else act = '<div class="act k"><span class="keys">Keys: 1–4 to answer</span></div>';
+  c.innerHTML = head + qBody(q) + act;
+}
+function renderSide() {
+  const lv = lvInfo(num(P.xp)), all = stat(Object.keys(TOP)), td = P.h[today()] || [0, 0];
+  const pct = (c, s) => s ? Math.round(c / s * 100) : 0;
+  let h = `<section class="pan"><div class="lvl"><b>Level ${lv.L}</b><span>${lv.cur} of ${lv.span} XP to level ${lv.L + 1}</span></div>
+    <div class="bar"><i style="width:${lv.cur / lv.span * 100}%"></i></div>
+    <dl class="kp"><div><dt>Streak</dt><dd>${streak()}</dd></div><div><dt>Today</dt><dd>${num(td[0])}</dd></div><div><dt>Accuracy</dt><dd>${all.s ? pct(all.c, all.s) + '%' : '–'}</dd></div></dl></section>`;
+  h += `<section class="pan"><h3>Skills</h3>${all.s ? '' : '<p class="empty">Answer a few questions and your accuracy for each track and topic shows up here.</p>'}<div class="sk">`;
+  h += TRACKS.map(t => { const s = stat(t.topics.map(x => x[0])); return `<div class="row"><b>${t.name}</b><span class="n">${s.s ? pct(s.c, s.s) + '% of ' + s.s : 'Not started'}</span><div class="bar"><i style="width:${pct(s.c, s.s)}%"></i></div></div>`; }).join('');
+  const tr = TRK[S.track];
+  h += `</div><div class="sub"><h4>${tr.name} topics · tap one to practise it</h4><div class="sk">${tr.topics.map(([id, name]) => { const t = P.t[id] || {}, sv = num(t.s), cv = num(t.c);
+    return `<button class="row t" id="st-${id}" data-topic="${id}"><b>${name}</b><span class="n">${dots(tlv(id))} ${sv ? pct(cv, sv) + '% · ' + sv : '–'}</span><div class="bar"><i style="width:${pct(cv, sv)}%"></i></div></button>`; }).join('')}</div></div></section>`;
+  const days = []; const d = new Date(); d.setDate(d.getDate() - 13);
+  for (let i = 0; i < 14; i++) { const k = dk(d), v = P.h[k] || [0, 0]; days.push({ k, n: num(v[0]), c: num(v[1]), w: 'SMTWTFS'[d.getDay()], now: i === 13 }); d.setDate(d.getDate() + 1); }
+  const mx = Math.max(10, ...days.map(x => x.n)), wk = days.reduce((a, x) => a + x.n, 0);
+  h += `<section class="pan"><h3>Last 14 days</h3><div class="days" role="img" aria-label="${wk} questions answered in the last 14 days">${days.map(x => `<div class="${x.now ? 'now' : ''}" title="${x.k}: ${x.c} of ${x.n} correct"><i style="height:${Math.max(4, x.n / mx * 88)}px"><u style="height:${x.n ? x.c / x.n * 100 : 0}%"></u></i><span>${x.w}</span></div>`).join('')}</div>
+    <p class="leg">${wk ? `${wk} answered, <em>${days.reduce((a, x) => a + x.c, 0)} correct</em> (pink).` : 'Bars fill in as you practise; the pink part is what you got right.'}</p></section>`;
+  const ms = Array.isArray(P.m) ? P.m : [];
+  h += `<section class="pan"><h3>Review mistakes</h3>${ms.length ? `<div class="mist">${ms.map(m => `<details><summary>${esc((TOP[m.tp] && TOP[m.tp].name) || 'Question')}<span class="qs">${esc(String(m.q).length > 64 ? String(m.q).slice(0, 62) + '…' : m.q)}</span></summary><p>${esc(m.q)}</p><p><strong>Answer:</strong> ${esc(m.a)}</p><p class="e">${esc(m.e)}</p></details>`).join('')}</div>` : '<p class="empty">Questions you miss land here with their worked solutions, so you can go over them later.</p>'}</section>`;
+  h += `<div class="foot"><span id="save"></span>${IN_CLAUDE || NATIVE ? '' : '<a href="privacy.html">Privacy policy</a>'}<span class="cf" id="cf"><button id="reset">Reset progress</button></span></div>`;
+  $('side').innerHTML = h; showSave();
+  $('lvp').innerHTML = `Lv ${lv.L}<i><u style="width:${lv.cur / lv.span * 100}%"></u></i>`;
+  $('lvp').setAttribute('aria-label', `Level ${lv.L}: ${lv.cur} of ${lv.span} XP to level ${lv.L + 1}. Show your progress`);
+}
+function render() { renderNav(); renderCard(); renderSide(); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.mode) return setMode(b.dataset.mode);
+  if (b.dataset.stage) return startTest('ladder', +b.dataset.stage);
+  if (b.dataset.tq) return tGo(+b.dataset.tq);
+  if (b.dataset.tans) return tPick(+b.dataset.tans);
+  if (b.dataset.sq) return gTap(b.dataset.sq);
+  if (b.dataset.game) return openGame();
+  if (b.dataset.pro) return gPromote(b.dataset.pro);
+  if (b.dataset.glv) { gcfg().lv = +b.dataset.glv; save(); renderCard(); return $('glv-' + b.dataset.glv).focus(); }
+  if (b.dataset.gsd) { gcfg().side = b.dataset.gsd; save(); renderCard(); return $('gsd-' + b.dataset.gsd).focus(); }
+  if (b.dataset.track || b.dataset.topic) {
+    pauseTest(); closeSheet(); S.me = false; leaveGame();
+    const t = b.dataset.topic || 'all';
+    S.topic = t; S.track = b.dataset.track || (t === 'all' ? S.track : TOP[t].tr);
+    if (S.view !== 'intro-sprint') { S.mode = 'practice'; S.sess = null; newQ(t === 'all' ? null : t); }
+    render();
+    if (MOB.matches) scrollTo(0, 0);
+    else if (b.id.startsWith('st-')) $('card').scrollIntoView({ block: 'start', behavior: motion() });
+    return;
+  }
+  if (b.dataset.opt) return answer(+b.dataset.opt);
+  if (b.dataset.lb) { S.lb = b.dataset.lb; renderCard(); return $('lb-' + S.lb).focus(); }
+  if (b.dataset.rm) { B.rm = b.dataset.rm; return renderCard(); }
+  if (b.dataset.rmn) { B.rm = ''; return renderCard(); }
+  if (b.dataset.rmy) return dropRow(b.dataset.rmy);
+  const id = b.id;
+  if (id === 'next') return next();
+  if (id === 'hint') { S.hint = true; renderCard(); return reveal('.hint'); }
+  if (id === 'pick') return openSheet();
+  if (id === 'sheet-x') return closeSheet();
+  if (id === 'skip') { newQ(); return render(); }
+  if (id === 'go-daily') { S.mode = 'daily'; return startDaily(); }
+  if (id === 'go-sprint') { S.mode = 'sprint'; return startSprint(); }
+  if (id === 'to-practice') return setMode('practice');
+  if (id === 'to-board') return setMode('board');
+  if (id === 'join') return joinBoard();
+  if (id === 'go-custom') return startTest('custom');
+  if (id === 'to-tests') { S.view = 'test-home'; return renderCard(); }
+  if (id === 't-prev') return tGo(S.test.i - 1);
+  if (id === 't-next') return tGo(S.test.i + 1);
+  if (id === 't-clr') { S.test.ans[S.test.i] = null; S.test.u = Date.now(); keepRun(); return renderCard(); }
+  if (id === 't-sub') { S.test.conf = true; renderCard(); return $('t-no').focus(); }
+  if (id === 't-no') { S.test.conf = false; return renderCard(); }
+  if (id === 't-yes') return submitTest();
+  if (id === 'g-start') return gStart();
+  if (id === 'g-new') { P.game = null; save(); renderNav(); return renderCard(); }
+  if (id === 'g-back') return gTakeBack();
+  if (id === 'g-res') { S.gconf = true; renderCard(); return $('g-no').focus(); }
+  if (id === 'g-no') { S.gconf = false; return renderCard(); }
+  if (id === 'g-yes') { S.gconf = false; return gEnd(-1, 'You resigned.'); }
+  if (id === 'g-exit') { leaveGame(); newQ(); render(); return scrollTo(0, 0); }
+  if (id === 'leave') return dropRow(myId);
+  if (id === 'reset') { $('cf').innerHTML = '<span>Erase all XP, levels and history?</span><button id="erase">Erase</button><button id="keep">Keep</button>'; return $('keep').focus(); }
+  if (id === 'keep') return renderSide();
+  if (id === 'erase') { P = blank(); S.test = null; S.testRes = null; if (S.mode === 'test') S.view = 'test-home'; save(); return render(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target; if (!el.id || !el.id.startsWith('c-')) return;
+  const cf = tst().cfg, k = el.id.slice(2);
+  cf[k] = k === 'neg' ? el.checked : k === 'tr' ? el.value : +el.value;
+  save(); const pq = $('c-pq'); if (pq) pq.textContent = pqText(cf);
+});
+$('sheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeSheet(); });
+MOB.addEventListener('change', () => render());
+let fitT = 0; addEventListener('resize', () => { tight = false; clearTimeout(fitT); fitT = setTimeout(() => { if (S.view === 'test' || S.pick == null) fitFig(); }, 150); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (S.view === 'test' || S.pick == null) fitFig(); });
+document.addEventListener('keydown', e => {
+  if ($('sheet').open) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest('input,textarea,select,summary'))) return;
+  const k = e.key.toLowerCase(), i = '1234'.includes(k) && k.length === 1 ? +k - 1 : 'abcd'.includes(k) && k.length === 1 ? 'abcd'.indexOf(k) : -1;
+  if (S.view === 'test' && S.test && !S.test.conf) {
+    if (i >= 0) { e.preventDefault(); tPick(i); }
+    else if (k === 'arrowright') { e.preventDefault(); tGo(S.test.i + 1); }
+    else if (k === 'arrowleft') { e.preventDefault(); tGo(S.test.i - 1); }
+    return;
+  }
+  if (S.view !== 'q') return;
+  if (S.pick == null && i >= 0) { e.preventDefault(); answer(i); }
+  else if (k === 'h' && S.pick == null && !(S.sess && S.sess.kind === 'sprint')) { S.hint = true; renderCard(); reveal('.hint'); }
+  else if ((k === 'enter' || k === 'n') && S.pick != null && !(S.sess && S.sess.kind === 'sprint')) {
+    if (k === 'enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+    e.preventDefault(); next();
+  }
+});
+setInterval(() => {
+  const T = S.test;
+  if (T) {
+    const left = T.end - Date.now();
+    if (left <= 0) submitTest();
+    else {
+      const mt = $('m-test'); if (mt) mt.querySelector('.ml').innerHTML = testLabel(left);
+      if (S.view === 'test') { const tl = $('tleft'), tb = $('tbar'); if (tl) { tl.textContent = mmss(left) + ' left'; tl.classList.toggle('low', left < 60000); } if (tb) tb.style.width = left / (T.min * 600) + '%'; }
+    }
+  }
+  if (S.view !== 'q') return;
+  const c = $('clk'); if (c && S.pick == null) c.textContent = mmss(Date.now() - S.t0);
+  const ss = S.sess;
+  if (ss && ss.kind === 'sprint') {
+    const left = ss.end - Date.now(), b = $('cd'), t = $('cdt');
+    if (b) b.style.width = Math.max(0, left / 900) + '%';
+    if (t) t.textContent = Math.ceil(Math.max(0, left) / 1000) + 's';
+    if (left <= 0 && S.pick == null) finish();
+  }
+}, 200);
+
+/* ---------- start ---------- */
+function start(d) {
+  const s = d && d.S;
+  if (s && s.q && Array.isArray(s.q.options) && TOP[s.q.topic]) S = Object.assign(S, s);
+  if (S.test) S.test.seen = S.view === 'test' ? Date.now() : 0;
+  else newQ('matrix');
+  restoreRun(true);
+  resumeGame();
+  render(); if (S.view === 'game') gKick();
+  if (S.sess && S.sess.kind === 'sprint' && S.view === 'q' && S.pick != null) next();
+  connect();
+}
+const away = () => { if (S.test && S.test.seen) { tStamp(); keepRun(); clearTimeout(tmr); flush(); } };
+addEventListener('pagehide', away);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') away(); });
+if (!IN_CLAUDE) { // the leaderboard needs claude.ai's shared storage
+  document.documentElement.classList.add('solo'); $('m-board').hidden = true;
+}
+if (NATIVE && CAP.Plugins && CAP.Plugins.App) CAP.Plugins.App.addListener('backButton', () => {
+  if ($('sheet').open) closeSheet();
+  else if (S.me) setMode(S.mode);
+  else if (S.view === 'test' && S.test && S.test.conf) { S.test.conf = false; renderCard(); }
+  else if (S.mode !== 'practice') setMode('practice');
+  else if (S.view === 'game') { leaveGame(); newQ(); render(); scrollTo(0, 0); }
+  else CAP.Plugins.App.exitApp();
+});
+if (!IN_CLAUDE && !NATIVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  const ln = document.createElement('link'); ln.rel = 'manifest'; ln.href = 'manifest.webmanifest'; document.head.appendChild(ln);
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ S }));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>
